@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('komsels', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_komsel');
+            $table->string('nama_komsel')->unique();
             $table->string('wilayah');
             $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
 

@@ -21,6 +21,7 @@ return new class extends Migration
             $table->enum('role', ['admin', 'pemimpin', 'sekretaris', 'jemaat']);
             $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
             $table->string('profile_photo')->nullable();
+            $table->rememberToken();
 
             $table->timestamps();
         });

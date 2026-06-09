@@ -1,0 +1,167 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Komsel;
+use App\Models\Pertemuan;
+use App\Models\User;
+use App\Support\AttendanceService;
+use App\Support\RoleRoute;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\View\View;
+
+class DashboardController extends Controller
+{
+    public function __construct(
+        private readonly AttendanceService $attendanceService,
+    ) {
+    }
+
+    public function redirect(): RedirectResponse
+    {
+        return redirect()->route(RoleRoute::dashboard(auth()->user()));
+    }
+
+    public function adminDashboard(): View
+    {
+        $recentPertemuans = Pertemuan::with('komsel')->latest('tanggal')->limit(5)->get();
+        $averageByKomsel = Komsel::withAvg('pertemuans', 'persentase_kehadiran')
+            ->withCount('jemaats')
+            ->orderByDesc('pertemuans_avg_persentase_kehadiran')
+            ->get();
+
+        $stats = [
+            'total_jemaat' => User::where('role', 'jemaat')->where('status', 'aktif')->count(),
+            'total_komsel' => Komsel::where('status', 'aktif')->count(),
+            'pertemuan_bulan_ini' => Pertemuan::whereMonth('tanggal', now()->month)->whereYear('tanggal', now()->year)->count(),
+            'rata_kehadiran' => round((float) Pertemuan::avg('persentase_kehadiran'), 1),
+        ];
+
+        $trend = $this->monthlyTrend(Pertemuan::query()->get());
+
+        return view('admin.dashboard.index', compact('stats', 'recentPertemuans', 'averageByKomsel', 'trend'));
+    }
+
+    public function pemimpinDashboard(): View
+    {
+        return $this->leaderDashboard('pemimpin');
+    }
+
+    public function sekretarisDashboard(): View
+    {
+        return $this->leaderDashboard('sekretaris');
+    }
+
+    public function jemaatDashboard(): View
+    {
+        $user = auth()->user();
+        $overall = $this->attendanceService->summaryForUser($user);
+        $fourMonths = $this->attendanceService->summaryForUser($user, now()->subMonths(4)->startOfDay());
+        $recentAttendances = $user->kehadirans()
+            ->with('pertemuan.komsel')
+            ->latest('waktu_kehadiran')
+            ->limit(10)
+            ->get();
+
+        $upcomingPertemuans = Pertemuan::with('komsel')
+            ->whereIn('komsel_id', $user->komsels()->pluck('komsels.id'))
+            ->whereDate('tanggal', '>=', now()->toDateString())
+            ->orderBy('tanggal')
+            ->limit(5)
+            ->get();
+
+        return view('jemaat.dashboard.index', compact('overall', 'fourMonths', 'recentAttendances', 'upcomingPertemuans'));
+    }
+
+    private function leaderDashboard(string $role): View
+    {
+        $user = auth()->user();
+        $managedKomsels = $user->komsels()->with('jemaats')->get();
+        $managedIds = $managedKomsels->pluck('id');
+        $managedKomsel = $managedKomsels->first();
+        $fourMonthsStart = $this->fourMonthsStart();
+
+        $pertemuans = Pertemuan::with('komsel')
+            ->whereIn('komsel_id', $managedIds)
+            ->latest('tanggal')
+            ->get();
+        $recentPeriodPertemuans = $pertemuans
+            ->filter(fn (Pertemuan $pertemuan) => $pertemuan->tanggal->greaterThanOrEqualTo($fourMonthsStart))
+            ->values();
+
+        $stats = [
+            'jumlah_anggota' => $managedKomsels
+                ->flatMap(fn (Komsel $komsel) => $komsel->jemaats)
+                ->where('role', 'jemaat')
+                ->unique('id')
+                ->count(),
+            'total_pertemuan' => $recentPeriodPertemuans->count(),
+            'pertemuan_bulan_ini' => $pertemuans->filter(fn ($pertemuan) => Carbon::parse($pertemuan->tanggal)->isCurrentMonth())->count(),
+            'rata_kehadiran' => round((float) $recentPeriodPertemuans->avg('persentase_kehadiran'), 1),
+        ];
+
+        $recentPertemuans = $pertemuans->take(5);
+        $trend = $this->monthlyTrend($recentPeriodPertemuans);
+        $lowAttendanceMembers = collect();
+
+        if ($managedKomsels->isNotEmpty()) {
+            $lowAttendanceMembers = $managedKomsels
+                ->flatMap(fn (Komsel $komsel) => $komsel->jemaats)
+                ->where('role', 'jemaat')
+                ->unique('id')
+                ->map(function (User $jemaat) {
+                    $summary = $this->attendanceService->summaryForUser($jemaat, $this->fourMonthsStart());
+
+                    return [
+                        'user' => $jemaat,
+                        'summary' => $summary,
+                    ];
+                })
+                ->filter(fn (array $row) => $row['summary']['persentase'] < 50)
+                ->sortBy('summary.persentase')
+                ->values();
+        }
+
+        $managedKomselLabel = $managedKomsels->isEmpty()
+            ? 'Komsel belum ditetapkan'
+            : ($managedKomsels->count() === 1
+                ? $managedKomsel?->nama_komsel
+                : $managedKomsels->pluck('nama_komsel')->implode(', '));
+
+        return view($role.'.dashboard.index', compact(
+            'managedKomsel',
+            'managedKomselLabel',
+            'stats',
+            'recentPertemuans',
+            'trend',
+            'lowAttendanceMembers',
+        ));
+    }
+
+    private function monthlyTrend(Collection $pertemuans): array
+    {
+        $months = collect(range(3, 1))
+            ->map(fn (int $offset) => now()->subMonths($offset)->startOfMonth())
+            ->push(now()->startOfMonth());
+
+        $data = [];
+
+        foreach ($months as $month) {
+            $data[] = round((float) $pertemuans
+                ->filter(fn (Pertemuan $pertemuan) => $pertemuan->tanggal->isSameMonth($month))
+                ->avg('persentase_kehadiran'), 1);
+        }
+
+        return [
+            'labels' => $months->map(fn (Carbon $month) => $month->translatedFormat('M Y'))->values()->all(),
+            'data' => $data,
+        ];
+    }
+
+    private function fourMonthsStart(): Carbon
+    {
+        return now()->subMonths(3)->startOfMonth();
+    }
+}

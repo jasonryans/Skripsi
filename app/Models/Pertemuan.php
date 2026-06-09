@@ -45,4 +45,9 @@ class Pertemuan extends Model
     {
         return $this->hasMany(Kehadiran::class, 'pertemuan_id');
     }
+
+    public function unknownFaces(): HasMany
+    {
+        return $this->hasMany(UnknownFace::class, 'pertemuan_id');
+    }
 }

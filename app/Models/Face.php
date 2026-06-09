@@ -20,6 +20,7 @@ class Face extends Model
     protected function casts(): array
     {
         return [
+            'embedding_vector' => 'array',
             'is_primary' => 'boolean',
         ];
     }

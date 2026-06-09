@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Face;
+use App\Models\User;
+use App\Support\AttendanceService;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class FaceRegistrationController extends Controller
+{
+    public function __construct(
+        private readonly AttendanceService $attendanceService,
+    ) {
+    }
+
+    public function index(): View
+    {
+        Gate::authorize('register-face');
+
+        $managedIds = $this->attendanceService->managedKomselIds(auth()->user());
+
+        $jemaats = User::whereHas('komsels', fn ($query) => $query->whereIn('komsels.id', $managedIds))
+            ->withCount('faces')
+            ->with('komsels')
+            ->orderBy('nama')
+            ->get();
+
+        return view('faces.index', [
+            'jemaats' => $jemaats,
+            'routeBase' => auth()->user()->role,
+        ]);
+    }
+
+    public function show(User $jemaat): View
+    {
+        Gate::authorize('register-face');
+        $this->ensureAccessibleJemaat($jemaat);
+
+        $jemaat->load(['faces', 'komsels']);
+
+        return view('faces.show', [
+            'jemaat' => $jemaat,
+            'routeBase' => auth()->user()->role,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Gate::authorize('register-face');
+
+        $validated = $request->validate([
+            'jemaat_id' => ['required', 'exists:users,id'],
+            'image' => ['required', 'image', 'max:5120'],
+        ]);
+
+        $jemaat = User::findOrFail($validated['jemaat_id']);
+        $this->ensureAccessibleJemaat($jemaat);
+
+        $isPrimary = ! Face::where('jemaat_id', $jemaat->id)->exists();
+        $flaskUrl = config('services.flask_api.url');
+
+        if (blank($flaskUrl)) {
+            $imagePath = $request->file('image')->store('faces/'.$jemaat->id, 'public');
+
+            Face::create([
+                'jemaat_id' => $jemaat->id,
+                'image_path' => $imagePath,
+                'embedding_vector' => [],
+                'is_primary' => $isPrimary,
+            ]);
+
+            return redirect()->route(auth()->user()->role.'.faces.show', $jemaat)
+                ->with('warning', 'Flask API belum dikonfigurasi. Foto wajah disimpan lokal sebagai placeholder.');
+        }
+
+        try {
+            $response = Http::timeout((int) config('services.flask_api.timeout', 20))
+                ->attach(
+                    'image',
+                    file_get_contents($request->file('image')->getRealPath()),
+                    $request->file('image')->getClientOriginalName(),
+                )
+                ->post(rtrim($flaskUrl, '/').'/api/register-face', [
+                    'jemaat_id' => $jemaat->id,
+                ]);
+        } catch (ConnectionException) {
+            return back()->with('error', 'Gagal terhubung ke Flask API. Cek konfigurasi backend Python nanti.');
+        }
+
+        if (! $response->successful() || ! $response->json('success')) {
+            return back()->with('error', $response->json('message') ?? 'Registrasi wajah gagal diproses.');
+        }
+
+        $data = $response->json('data', []);
+
+        Face::create([
+            'jemaat_id' => $jemaat->id,
+            'image_path' => $data['image_path'] ?? '',
+            'embedding_vector' => $data['embedding'] ?? [],
+            'is_primary' => $isPrimary,
+        ]);
+
+        return redirect()->route(auth()->user()->role.'.faces.show', $jemaat)
+            ->with('success', 'Wajah jemaat berhasil diregistrasi.');
+    }
+
+    public function destroy(Face $face): RedirectResponse
+    {
+        Gate::authorize('delete', $face);
+
+        $jemaat = $face->jemaat;
+        $wasPrimary = $face->is_primary;
+        $imagePath = $face->image_path;
+
+        $face->delete();
+
+        if ($wasPrimary) {
+            $replacement = Face::where('jemaat_id', $jemaat->id)->oldest()->first();
+            if ($replacement) {
+                $replacement->update(['is_primary' => true]);
+            }
+        }
+
+        if ($imagePath && ! str_starts_with($imagePath, 'http')) {
+            Storage::disk('public')->delete($imagePath);
+        }
+
+        return redirect()->route(auth()->user()->role.'.faces.show', $jemaat)
+            ->with('success', 'Data wajah berhasil dihapus.');
+    }
+
+    private function ensureAccessibleJemaat(User $jemaat): void
+    {
+        $managedIds = $this->attendanceService->managedKomselIds(auth()->user());
+
+        abort_unless(
+            $jemaat->komsels()->whereIn('komsels.id', $managedIds)->exists(),
+            403,
+            'Jemaat tidak berada dalam komsel yang Anda kelola.',
+        );
+    }
+}

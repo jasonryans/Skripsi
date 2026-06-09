@@ -15,6 +15,7 @@ return new class extends Migration
 
             $table->foreignId('jemaat_id')->constrained('users')->onDelete('cascade');
             $table->foreignId('komsel_id')->constrained('komsels')->onDelete('cascade');
+            $table->unique(['jemaat_id', 'komsel_id']);
 
             $table->timestamps();
         });
@@ -26,7 +27,9 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('detail_komsels', function (Blueprint $table) {
-            $table->dropForeign(['jemaat_id', 'komsel_id']);
+            $table->dropUnique(['jemaat_id', 'komsel_id']);
+            $table->dropForeign(['jemaat_id']);
+            $table->dropForeign(['komsel_id']);
         });
         Schema::dropIfExists('detail_komsels');
     }

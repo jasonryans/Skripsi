@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'flask_api' => [
+        'url' => env('FLASK_API_URL'),
+        'timeout' => env('FLASK_API_TIMEOUT', 20),
+    ],
+
 ];
