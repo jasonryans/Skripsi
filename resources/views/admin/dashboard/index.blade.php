@@ -17,11 +17,11 @@
         <x-metric-card label="Rata-rata Kehadiran" :value="$stats['rata_kehadiran'].'%'" hint="Rata-rata persentase kehadiran keseluruhan" />
     </div>
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+    <div class="mt-6">
         <section class="panel p-6">
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-lg font-semibold text-stone-900">Trend Kehadiran 4 Bulan Terakhir</h2>
+                    <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran 4 Bulan Terakhir</h2>
                     <p class="mt-1 text-sm text-stone-500">
                         {{ $trendHasData ? 'Pergerakan rata-rata persentase kehadiran seluruh pertemuan.' : 'Line chart akan tampil setelah data pertemuan mulai tercatat.' }}
                     </p>
@@ -34,15 +34,6 @@
                         Belum ada data kehadiran untuk digambarkan.
                     </div>
                 @endunless
-            </div>
-        </section>
-
-        <section class="panel p-6">
-            <h2 class="text-lg font-semibold text-stone-900">Quick Links</h2>
-            <div class="mt-5 grid gap-3">
-                <a href="{{ route('admin.users.index') }}" class="btn-secondary justify-start">Kelola Pengguna</a>
-                <a href="{{ route('admin.komsels.index') }}" class="btn-secondary justify-start">Kelola Komsel</a>
-                <a href="{{ route('admin.reports.dashboard') }}" class="btn-secondary justify-start">Laporan Kehadiran</a>
             </div>
         </section>
     </div>
