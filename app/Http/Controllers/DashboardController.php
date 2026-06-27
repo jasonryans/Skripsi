@@ -16,8 +16,7 @@ class DashboardController extends Controller
 {
     public function __construct(
         private readonly AttendanceService $attendanceService,
-    ) {
-    }
+    ) {}
 
     public function redirect(): RedirectResponse
     {
@@ -60,8 +59,10 @@ class DashboardController extends Controller
         $overall = $this->attendanceService->summaryForUser($user);
         $fourMonths = $this->attendanceService->summaryForUser($user, now()->subMonths(4)->startOfDay());
         $recentAttendances = $user->kehadirans()
+            ->select('kehadirans.*')
+            ->join('pertemuans', 'kehadirans.pertemuan_id', '=', 'pertemuans.id')
             ->with('pertemuan.komsel')
-            ->latest('waktu_kehadiran')
+            ->orderBy('pertemuans.tanggal', 'desc')
             ->limit(10)
             ->get();
 
@@ -88,17 +89,17 @@ class DashboardController extends Controller
             ->latest('tanggal')
             ->get();
         $recentPeriodPertemuans = $pertemuans
-            ->filter(fn (Pertemuan $pertemuan) => $pertemuan->tanggal->greaterThanOrEqualTo($fourMonthsStart))
+            ->filter(fn(Pertemuan $pertemuan) => $pertemuan->tanggal->greaterThanOrEqualTo($fourMonthsStart))
             ->values();
 
         $stats = [
             'jumlah_anggota' => $managedKomsels
-                ->flatMap(fn (Komsel $komsel) => $komsel->jemaats)
+                ->flatMap(fn(Komsel $komsel) => $komsel->jemaats)
                 ->where('role', 'jemaat')
                 ->unique('id')
                 ->count(),
             'total_pertemuan' => $recentPeriodPertemuans->count(),
-            'pertemuan_bulan_ini' => $pertemuans->filter(fn ($pertemuan) => Carbon::parse($pertemuan->tanggal)->isCurrentMonth())->count(),
+            'pertemuan_bulan_ini' => $pertemuans->filter(fn($pertemuan) => Carbon::parse($pertemuan->tanggal)->isCurrentMonth())->count(),
             'rata_kehadiran' => round((float) $recentPeriodPertemuans->avg('persentase_kehadiran'), 1),
         ];
 
@@ -108,7 +109,7 @@ class DashboardController extends Controller
 
         if ($managedKomsels->isNotEmpty()) {
             $lowAttendanceMembers = $managedKomsels
-                ->flatMap(fn (Komsel $komsel) => $komsel->jemaats)
+                ->flatMap(fn(Komsel $komsel) => $komsel->jemaats)
                 ->where('role', 'jemaat')
                 ->unique('id')
                 ->map(function (User $jemaat) {
@@ -119,7 +120,7 @@ class DashboardController extends Controller
                         'summary' => $summary,
                     ];
                 })
-                ->filter(fn (array $row) => $row['summary']['persentase'] < 50)
+                ->filter(fn(array $row) => $row['summary']['persentase'] < 50)
                 ->sortBy('summary.persentase')
                 ->values();
         }
@@ -130,7 +131,7 @@ class DashboardController extends Controller
                 ? $managedKomsel?->nama_komsel
                 : $managedKomsels->pluck('nama_komsel')->implode(', '));
 
-        return view($role.'.dashboard.index', compact(
+        return view($role . '.dashboard.index', compact(
             'managedKomsel',
             'managedKomselLabel',
             'stats',
@@ -143,19 +144,19 @@ class DashboardController extends Controller
     private function monthlyTrend(Collection $pertemuans): array
     {
         $months = collect(range(3, 1))
-            ->map(fn (int $offset) => now()->subMonths($offset)->startOfMonth())
+            ->map(fn(int $offset) => now()->subMonths($offset)->startOfMonth())
             ->push(now()->startOfMonth());
 
         $data = [];
 
         foreach ($months as $month) {
             $data[] = round((float) $pertemuans
-                ->filter(fn (Pertemuan $pertemuan) => $pertemuan->tanggal->isSameMonth($month))
+                ->filter(fn(Pertemuan $pertemuan) => $pertemuan->tanggal->isSameMonth($month))
                 ->avg('persentase_kehadiran'), 1);
         }
 
         return [
-            'labels' => $months->map(fn (Carbon $month) => $month->translatedFormat('M Y'))->values()->all(),
+            'labels' => $months->map(fn(Carbon $month) => $month->translatedFormat('M Y'))->values()->all(),
             'data' => $data,
         ];
     }

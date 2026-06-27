@@ -31,10 +31,7 @@
         <section class="panel p-6">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <h2 class="text-lg font-semibold text-stone-900">Distribusi Status Kehadiran</h2>
-                    <p class="mt-1 text-sm text-stone-500">
-                        {{ $statusChartHasData ? 'Proporsi status kehadiran dari seluruh data absensi yang dapat Anda akses.' : 'Pie chart akan aktif setelah data absensi mulai masuk.' }}
-                    </p>
+                    <h2 class="text-lg font-semibold text-stone-900">Laporan Status Kehadiran</h2>
                 </div>
                 <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">
                     Total {{ $statusDistributionTotal }}

@@ -12,16 +12,17 @@ class KehadiranController extends Controller
 {
     public function __construct(
         private readonly AttendanceService $attendanceService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {
         $jemaat = $request->user();
 
         $query = Kehadiran::where('jemaat_id', $jemaat->id)
+            ->join('pertemuans', 'kehadirans.pertemuan_id', '=', 'pertemuans.id')
+            ->select('kehadirans.*')
             ->with('pertemuan.komsel')
-            ->orderByDesc('created_at');
+            ->orderByDesc('pertemuans.tanggal');
 
         if ($request->filled('bulan') && $request->filled('tahun')) {
             $query->whereHas('pertemuan', function ($pertemuanQuery) use ($request): void {

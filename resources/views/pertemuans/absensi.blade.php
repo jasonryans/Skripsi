@@ -11,7 +11,6 @@
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <h2 class="text-lg font-semibold text-stone-900">Absensi via Kamera</h2>
-                        <p class="mt-1 text-sm text-stone-500">Ambil snapshot webcam lalu kirim ke endpoint recognition Laravel.</p>
                     </div>
                     <button type="button" id="start-camera" class="btn-secondary">Buka Kamera</button>
                 </div>
@@ -47,7 +46,6 @@
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <h2 class="text-lg font-semibold text-stone-900">Hasil Recognition</h2>
-                        <p class="mt-1 text-sm text-stone-500">Hasil akan muncul di bawah ini dan bisa langsung disimpan ke tabel kehadiran.</p>
                     </div>
                     <form action="{{ route($routeBase.'.pertemuans.absensi.save', $pertemuan) }}" method="POST" id="recognition-save-form">
                         @csrf
@@ -65,7 +63,6 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-lg font-semibold text-stone-900">Input Absensi Manual</h2>
-                    <p class="mt-1 text-sm text-stone-500">Gunakan fallback ini jika proses face recognition belum tersedia.</p>
                 </div>
                 <a href="{{ route($routeBase.'.pertemuans.show', $pertemuan) }}" class="btn-secondary">Kembali</a>
             </div>
