@@ -86,12 +86,6 @@
                     @endif
                 </article>
             </div>
-
-            <!-- <div class="mt-5 grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
-                <a href="{{ route($baseRole.'.pertemuans.create') }}" class="btn-nav justify-start">Buat Pertemuan Baru</a>
-                <a href="{{ route($baseRole.'.faces.index') }}" class="btn-secondary justify-start">Registrasi Wajah Jemaat</a>
-                <a href="{{ route($baseRole.'.reports.dashboard') }}" class="btn-secondary justify-start">Lihat Laporan Kehadiran</a>
-            </div> -->
         </section>
     </div>
 
@@ -100,7 +94,7 @@
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran Komsel</h2>
-                    <p class="mt-1 text-sm text-stone-500">Pergerakan rata-rata kehadiran per bulan dalam 4 bulan terakhir.</p>
+                    <p class="mt-1 text-sm text-stone-500">Rata-rata kehadiran per bulan dalam 4 bulan terakhir.</p>
                 </div>
                 <span class="dashboard-pill">Tampilan Ringkas</span>
             </div>
@@ -112,7 +106,6 @@
         <section class="panel overflow-hidden">
             <div class="border-b border-stone-200 px-5 py-4">
                 <h2 class="text-lg font-semibold text-stone-900">Aktivitas Penting</h2>
-                <p class="mt-1 text-sm text-stone-500">Dua daftar utama digabung dalam satu panel agar halaman tetap pendek.</p>
             </div>
 
             <div class="px-5 pt-4">
@@ -150,7 +143,6 @@
                                         <p class="font-medium text-stone-900">{{ $member['user']->nama }}</p>
                                         <p class="mt-1 text-sm text-stone-500">{{ $member['summary']['hadir'] }} hadir dari {{ $member['summary']['total'] }} pertemuan dalam 4 bulan</p>
                                     </div>
-                                    <x-status-badge :value="$member['summary']['eligible'] ? 'Eligible' : 'Tidak Eligible'" />
                                 </div>
                             </div>
                         @empty
