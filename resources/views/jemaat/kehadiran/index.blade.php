@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Riwayat Kehadiran Jemaat')
+@section('title', 'Riwayat Kehadiran')
 @section('page_heading', 'Riwayat Kehadiran')
 
 @section('content')

@@ -78,5 +78,8 @@ foreach (['pemimpin', 'sekretaris'] as $role) {
 
 Route::middleware(['auth', 'role:jemaat'])->prefix('jemaat')->name('jemaat.')->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'jemaatDashboard'])->name('dashboard');
+});
+
+Route::middleware(['auth', 'role:jemaat,pemimpin,sekretaris'])->prefix('jemaat')->name('jemaat.')->group(function (): void {
     Route::get('/kehadiran', [JemaatKehadiranController::class, 'index'])->name('kehadiran.index');
 });

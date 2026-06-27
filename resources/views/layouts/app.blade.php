@@ -29,6 +29,8 @@
                         ['label' => 'Pertemuan', 'route' => route($base.'.pertemuans.index'), 'active' => request()->routeIs($base.'.pertemuans.*')],
                         ['label' => 'Registrasi Wajah', 'route' => route($base.'.faces.index'), 'active' => request()->routeIs($base.'.faces.*')],
                         ['label' => 'Laporan', 'route' => route($base.'.reports.dashboard'), 'active' => request()->routeIs($base.'.reports.*')],
+                        ['label' => 'Riwayat Kehadiran', 'route' => route('jemaat.kehadiran.index'), 'active' => request()->routeIs('jemaat.kehadiran.*')],
+
                     ],
                     default => [
                         ['label' => 'Dashboard', 'route' => route('jemaat.dashboard'), 'active' => request()->routeIs('jemaat.dashboard')],
