@@ -57,7 +57,7 @@
                             <td class="px-6 py-4">
                                 <div class="flex flex-wrap gap-2">
                                     <a href="{{ route('admin.komsels.edit', $komsel) }}" class="btn-secondary px-3 py-2 text-xs">Edit</a>
-                                    <form action="{{ route('admin.komsels.destroy', $komsel) }}" method="POST" onsubmit="return confirm('Hapus komsel ini?')">
+                                    <form action="{{ route('admin.komsels.destroy', $komsel) }}" method="POST" data-swal-confirm="Komsel ini akan dihapus secara permanen." data-swal-title="Hapus komsel?" data-swal-confirm-button="Ya, hapus">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn-danger px-3 py-2 text-xs">Hapus</button>

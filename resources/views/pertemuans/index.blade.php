@@ -73,7 +73,7 @@
                             <a href="{{ route($routeBase.'.pertemuans.show', $pertemuan) }}" class="btn-secondary px-3 py-2 text-xs">Detail</a>
                             <a href="{{ route($routeBase.'.pertemuans.edit', $pertemuan) }}" class="btn-secondary px-3 py-2 text-xs">Edit</a>
                             @if ($routeBase === 'admin')
-                            <form action="{{ route($routeBase.'.pertemuans.destroy', $pertemuan) }}" method="POST" onsubmit="return confirm('Hapus pertemuan ini?')">
+                            <form action="{{ route($routeBase.'.pertemuans.destroy', $pertemuan) }}" method="POST" data-swal-confirm="Pertemuan ini akan dihapus secara permanen." data-swal-title="Hapus pertemuan?" data-swal-confirm-button="Ya, hapus">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-danger px-3 py-2 text-xs">Hapus</button>

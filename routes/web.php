@@ -37,6 +37,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('komsels/{komsel}/members', [KomselController::class, 'addMember'])->name('komsels.add-member');
     Route::delete('komsels/{komsel}/members/{user}', [KomselController::class, 'removeMember'])->name('komsels.remove-member');
 
+    Route::get('faces', [FaceRegistrationController::class, 'index'])->name('faces.index');
+    Route::get('faces/{jemaat}', [FaceRegistrationController::class, 'show'])->name('faces.show');
+    Route::post('faces', [FaceRegistrationController::class, 'store'])->name('faces.store');
+    Route::delete('faces/{face}', [FaceRegistrationController::class, 'destroy'])->name('faces.destroy');
+
     Route::resource('pertemuans', PertemuanController::class);
     Route::put('pertemuans/{pertemuan}/kehadiran', [PertemuanController::class, 'updateKehadiran'])->name('pertemuans.kehadiran.update');
 
@@ -61,11 +66,6 @@ foreach (['pemimpin', 'sekretaris'] as $role) {
         Route::post('pertemuans/{pertemuan}/save-absensi', [AbsensiController::class, 'save'])->name('pertemuans.absensi.save');
         Route::post('pertemuans/{pertemuan}/manual-absensi', [AbsensiController::class, 'manual'])->name('pertemuans.absensi.manual');
         Route::get('pertemuans/{pertemuan}/unknown-faces', [AbsensiController::class, 'unknownFaces'])->name('pertemuans.unknown-faces');
-
-        Route::get('faces', [FaceRegistrationController::class, 'index'])->name('faces.index');
-        Route::get('faces/{jemaat}', [FaceRegistrationController::class, 'show'])->name('faces.show');
-        Route::post('faces', [FaceRegistrationController::class, 'store'])->name('faces.store');
-        Route::delete('faces/{face}', [FaceRegistrationController::class, 'destroy'])->name('faces.destroy');
 
         Route::prefix('reports')->name('reports.')->group(function (): void {
             Route::get('/', [ReportController::class, 'dashboard'])->name('dashboard');

@@ -11,20 +11,8 @@
 
             <h1 class="mt-6 text-3xl font-semibold tracking-tight text-stone-900">Masuk ke akun Anda</h1>
             <p class="mt-3 text-sm leading-6 text-stone-600">
-                Gunakan email aktif dan password untuk mengakses dashboard sesuai peran Anda.
+                Gunakan email aktif dan password untuk mengakses aplikasi.
             </p>
-
-            @if (session('success'))
-                <div class="mt-6 rounded-3xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="mt-6 rounded-3xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-                    {{ session('error') }}
-                </div>
-            @endif
 
             <form action="{{ route('login.attempt') }}" method="POST" class="mt-8 space-y-5">
                 @csrf

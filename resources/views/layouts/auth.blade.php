@@ -19,6 +19,26 @@
             </main>
         </div>
 
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            @if (session('success'))
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil',
+                    text: @json(session('success')),
+                    confirmButtonColor: '#1f6d5a',
+                });
+            @endif
+
+            @if (session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi kesalahan',
+                    text: @json(session('error')),
+                    confirmButtonColor: '#dc2626',
+                });
+            @endif
+        </script>
         @stack('scripts')
     </body>
 </html>

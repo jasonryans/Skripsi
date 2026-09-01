@@ -50,7 +50,7 @@
                                 <p class="font-medium text-stone-900">{{ $face->is_primary ? 'Primary Face' : 'Face Sample' }}</p>
                                 <p class="mt-1 break-all text-xs text-stone-500">{{ $face->image_path }}</p>
                             </div>
-                            <form action="{{ route($routeBase.'.faces.destroy', $face) }}" method="POST" onsubmit="return confirm('Hapus data wajah ini?')">
+                            <form action="{{ route($routeBase.'.faces.destroy', $face) }}" method="POST" data-swal-confirm="Data wajah ini akan dihapus secara permanen." data-swal-title="Hapus data wajah?" data-swal-confirm-button="Ya, hapus">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-danger px-3 py-2 text-xs">Hapus</button>

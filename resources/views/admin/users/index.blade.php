@@ -70,7 +70,7 @@
                                     <a href="{{ route('admin.users.show', $user) }}" class="btn-secondary px-3 py-2 text-xs">Detail</a>
                                     <a href="{{ route('admin.users.edit', $user) }}" class="btn-secondary px-3 py-2 text-xs">Edit</a>
                                     @can('delete', $user)
-                                        <form action="{{ route('admin.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Hapus pengguna ini?')">
+                                        <form action="{{ route('admin.users.destroy', $user) }}" method="POST" data-swal-confirm="Pengguna ini akan dihapus secara permanen." data-swal-title="Hapus pengguna?" data-swal-confirm-button="Ya, hapus">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn-danger px-3 py-2 text-xs">Hapus</button>

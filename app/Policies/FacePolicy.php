@@ -9,7 +9,7 @@ class FacePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isLeaderRole();
+        return $user->isAdmin();
     }
 
     public function view(User $user, Face $face): bool
@@ -21,12 +21,11 @@ class FacePolicy
 
     public function create(User $user): bool
     {
-        return $user->isLeaderRole();
+        return $user->isAdmin();
     }
 
     public function delete(User $user, Face $face): bool
     {
-        return $user->isLeaderRole()
-            && $user->komsels()->whereHas('jemaats', fn ($query) => $query->whereKey($face->jemaat_id))->exists();
+        return $user->isAdmin();
     }
 }

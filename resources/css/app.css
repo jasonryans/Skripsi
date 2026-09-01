@@ -24,6 +24,10 @@
 }
 
 @layer components {
+    .swal2-popup {
+        border-radius: 18px;
+    }
+
     .panel {
         @apply rounded-[28px] border border-stone-200 bg-white/90 shadow-sm shadow-stone-200/50 backdrop-blur;
     }

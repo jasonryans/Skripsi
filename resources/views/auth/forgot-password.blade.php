@@ -14,12 +14,6 @@
                 Masukkan email akun Anda. Kami akan membuatkan link untuk mengatur ulang password.
             </p>
 
-            @if (session('success'))
-                <div class="mt-6 rounded-3xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                    {{ session('success') }}
-                </div>
-            @endif
-
             <form action="{{ route('password.email') }}" method="POST" class="mt-8 space-y-5">
                 @csrf
                 <div>

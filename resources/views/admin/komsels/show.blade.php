@@ -110,7 +110,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-3">
                             <x-status-badge :value="$leader->role" />
-                            <form action="{{ route('admin.komsels.remove-member', [$komsel, $leader]) }}" method="POST" onsubmit="return confirm('Lepas pelayan ini dari komsel?')">
+                            <form action="{{ route('admin.komsels.remove-member', [$komsel, $leader]) }}" method="POST" data-swal-confirm="Pelayan ini akan dilepas dari komsel." data-swal-title="Lepas pelayan?" data-swal-confirm-button="Ya, lepas">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-danger px-3 py-2 text-xs">Lepas</button>
@@ -136,7 +136,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-3">
                             <x-status-badge :value="$jemaat->role" />
-                            <form action="{{ route('admin.komsels.remove-member', [$komsel, $jemaat]) }}" method="POST" onsubmit="return confirm('Hapus jemaat dari komsel ini?')">
+                            <form action="{{ route('admin.komsels.remove-member', [$komsel, $jemaat]) }}" method="POST" data-swal-confirm="Jemaat ini akan dihapus dari komsel." data-swal-title="Hapus jemaat?" data-swal-confirm-button="Ya, hapus">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-danger px-3 py-2 text-xs">Hapus</button>

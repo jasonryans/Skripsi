@@ -43,7 +43,7 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('manage-komsel', fn (User $user) => $user->role === 'admin');
         Gate::define('manage-pertemuan', fn (User $user) => in_array($user->role, ['admin', 'pemimpin', 'sekretaris'], true));
         Gate::define('take-attendance', fn (User $user) => in_array($user->role, ['pemimpin', 'sekretaris'], true));
-        Gate::define('register-face', fn (User $user) => in_array($user->role, ['pemimpin', 'sekretaris'], true));
+        Gate::define('register-face', fn (User $user) => $user->isAdmin());
         Gate::define('view-own-attendance', fn (User $user) => $user->role === 'jemaat');
     }
 }

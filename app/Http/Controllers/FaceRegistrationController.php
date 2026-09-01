@@ -57,7 +57,7 @@ class FaceRegistrationController extends Controller
 
         $validated = $request->validate([
             'jemaat_id' => ['required', 'exists:users,id'],
-            'image' => ['required', 'image', 'max:5120'],
+            'image' => ['required', 'image', 'max:10240'],
         ]);
 
         $jemaat = User::findOrFail($validated['jemaat_id']);

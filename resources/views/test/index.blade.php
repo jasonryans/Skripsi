@@ -86,6 +86,7 @@
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     let startCameraButton = document.getElementById('startCameraButton');
     let video = document.getElementById('video');
@@ -127,7 +128,11 @@
         function startCamera(){
         // Check if mediaDevices is supported
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            alert('Your browser does not support camera access. Please use a modern browser like Chrome, Firefox, or Edge.');
+            Swal.fire({
+                icon: 'error',
+                title: 'Kamera tidak didukung',
+                text: 'Browser Anda tidak mendukung akses kamera. Gunakan Chrome, Firefox, atau Edge versi terbaru.',
+            });
             return;
         }
 
@@ -152,11 +157,23 @@
             console.error("Error Accessing Webcam: " + err)
             // Show user-friendly error message
             if (err.name === 'NotAllowedError') {
-                alert('Camera permission denied. Please allow camera access.');
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Izin kamera ditolak',
+                    text: 'Izinkan akses kamera pada browser Anda, lalu coba lagi.',
+                });
             } else if (err.name === 'NotFoundError') {
-                alert('No camera device found.');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Kamera tidak ditemukan',
+                    text: 'Tidak ada perangkat kamera yang terdeteksi.',
+                });
             } else {
-                alert('Error accessing camera: ' + err.message);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal mengakses kamera',
+                    text: err.message,
+                });
             }
         });
     }

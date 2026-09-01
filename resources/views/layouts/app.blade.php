@@ -21,13 +21,13 @@
                         ['label' => 'Dashboard', 'route' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard')],
                         ['label' => 'Pengguna', 'route' => route('admin.users.index'), 'active' => request()->routeIs('admin.users.*')],
                         ['label' => 'Komsel', 'route' => route('admin.komsels.index'), 'active' => request()->routeIs('admin.komsels.*')],
+                        ['label' => 'Registrasi Wajah', 'route' => route('admin.faces.index'), 'active' => request()->routeIs('admin.faces.*')],
                         ['label' => 'Pertemuan', 'route' => route('admin.pertemuans.index'), 'active' => request()->routeIs('admin.pertemuans.*')],
                         ['label' => 'Laporan', 'route' => route('admin.reports.dashboard'), 'active' => request()->routeIs('admin.reports.*')],
                     ],
                     'pemimpin', 'sekretaris' => [
                         ['label' => 'Dashboard', 'route' => route($base.'.dashboard'), 'active' => request()->routeIs($base.'.dashboard')],
                         ['label' => 'Pertemuan', 'route' => route($base.'.pertemuans.index'), 'active' => request()->routeIs($base.'.pertemuans.*')],
-                        ['label' => 'Registrasi Wajah', 'route' => route($base.'.faces.index'), 'active' => request()->routeIs($base.'.faces.*')],
                         ['label' => 'Laporan', 'route' => route($base.'.reports.dashboard'), 'active' => request()->routeIs($base.'.reports.*')],
                         ['label' => 'Riwayat Kehadiran', 'route' => route('jemaat.kehadiran.index'), 'active' => request()->routeIs('jemaat.kehadiran.*')],
 
@@ -78,19 +78,65 @@
             @endauth
 
             <main class="mx-auto max-w-7xl px-4 pb-10">
-                @if (session('success'))
-                    <div class="mb-4 rounded-3xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">{{ session('success') }}</div>
-                @endif
-                @if (session('warning'))
-                    <div class="mb-4 rounded-3xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">{{ session('warning') }}</div>
-                @endif
-                @if (session('error'))
-                    <div class="mb-4 rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800">{{ session('error') }}</div>
-                @endif
-
                 @yield('content')
             </main>
         </div>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            document.addEventListener('submit', (event) => {
+                const form = event.target;
+
+                if (!form.matches('[data-swal-confirm]') || form.dataset.submitting === 'true') {
+                    return;
+                }
+
+                event.preventDefault();
+
+                Swal.fire({
+                    title: form.dataset.swalTitle || 'Anda yakin?',
+                    text: form.dataset.swalConfirm,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: form.dataset.swalConfirmButton || 'Ya, lanjutkan',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#78716c',
+                    reverseButtons: true,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.dataset.submitting = 'true';
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
+            });
+
+            @if (session('success'))
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil',
+                    text: @json(session('success')),
+                    confirmButtonColor: '#1f6d5a',
+                });
+            @endif
+
+            @if (session('warning'))
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Perhatian',
+                    text: @json(session('warning')),
+                    confirmButtonColor: '#d97706',
+                });
+            @endif
+
+            @if (session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi kesalahan',
+                    text: @json(session('error')),
+                    confirmButtonColor: '#dc2626',
+                });
+            @endif
+        </script>
         @stack('scripts')
     </body>
 </html>
