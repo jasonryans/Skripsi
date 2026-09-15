@@ -44,3 +44,6 @@ target/
 
 # Documents containing private research data
 *.pdf
+
+# Markdown documentation is kept outside repository history
+*.md
