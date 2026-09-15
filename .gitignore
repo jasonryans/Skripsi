@@ -41,3 +41,6 @@ target/
 *.tar
 *.gz
 *.rar
+
+# Documents containing private research data
+*.pdf

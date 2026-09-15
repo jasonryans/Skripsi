@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,10 +21,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $adminPassword = $this->requiredPassword('SEED_ADMIN_PASSWORD');
+        $pemimpinPassword = $this->requiredPassword('SEED_PEMIMPIN_PASSWORD');
+        $sekretarisPassword = $this->requiredPassword('SEED_SEKRETARIS_PASSWORD');
+
         $admin = User::create([
             'nama' => 'Administrator',
             'email' => 'admin@komsel.com',
-            'password' => env('SEED_USER_PASSWORD'),
+            'password' => $adminPassword,
             'phone_number' => '081200000001',
             'role' => 'admin',
             'status' => 'aktif',
@@ -32,7 +37,7 @@ class DatabaseSeeder extends Seeder
         $pemimpin = User::create([
             'nama' => 'Samuel Pemimpin',
             'email' => 'pemimpin@komsel.com',
-            'password' => env('SEED_USER_PASSWORD'),
+            'password' => $pemimpinPassword,
             'phone_number' => '081200000002',
             'role' => 'pemimpin',
             'status' => 'aktif',
@@ -41,7 +46,7 @@ class DatabaseSeeder extends Seeder
         $sekretaris = User::create([
             'nama' => 'Martha Sekretaris',
             'email' => 'sekretaris@komsel.com',
-            'password' => env('SEED_USER_PASSWORD'),
+            'password' => $sekretarisPassword,
             'phone_number' => '081200000003',
             'role' => 'sekretaris',
             'status' => 'aktif',
@@ -105,5 +110,16 @@ class DatabaseSeeder extends Seeder
             'total_peserta' => $total,
             'persentase_kehadiran' => $total > 0 ? round(($hadir / $total) * 100, 1) : 0,
         ]);
+    }
+
+    private function requiredPassword(string $environmentVariable): string
+    {
+        $password = env($environmentVariable);
+
+        if (! is_string($password) || $password === '') {
+            throw new RuntimeException("{$environmentVariable} must be set before running the database seeder.");
+        }
+
+        return $password;
     }
 }

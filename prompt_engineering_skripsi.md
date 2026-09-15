@@ -246,7 +246,7 @@ Guard: web (default Laravel session-based auth)
    // User::create([
    //     'nama' => 'Administrator',
    //     'email' => 'admin@komsel.com',
-   //     'password' => env('SEED_USER_PASSWORD'),
+   //     'password' => Hash::make(env('SEED_ADMIN_PASSWORD')),
    //     'role' => 'admin',
    //     'status' => 'aktif',
    // ]);
@@ -1872,18 +1872,20 @@ ELIGIBILITY_MONTHS=4
 ### Flask `config.py`:
 
 ```python
+import os
+
 DATABASE = {
     'host': '127.0.0.1',
     'port': 5432,
     'dbname': 'skripsi_db',
     'user': 'laravel_user',
-    'password': '<set-via-environment>'
+    'password': os.environ['DB_PASSWORD']
 }
 
 MINIO = {
     'endpoint': '127.0.0.1:9000',
-    'access_key': '<set-via-environment>',
-    'secret_key': '<set-via-environment>',
+    'access_key': os.environ['MINIO_ACCESS_KEY'],
+    'secret_key': os.environ['MINIO_SECRET_KEY'],
     'secure': False
 }
 
