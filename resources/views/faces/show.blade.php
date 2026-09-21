@@ -28,7 +28,8 @@
 
                 <div>
                     <label for="image" class="label">Upload Foto Wajah</label>
-                    <input id="image" name="image" type="file" class="input" accept="image/*" required>
+                    <input id="image" name="image" type="file" class="input" accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.heic,.heif,image/*" required>
+                    <p class="hint mt-1">Format: JPG, PNG, GIF, BMP, WebP, HEIC, atau HEIF. Maksimal 10 MB. Foto HEIC akan dikonversi otomatis ke JPEG.</p>
                     @error('image')
                         <p class="hint text-rose-600">{{ $message }}</p>
                     @enderror

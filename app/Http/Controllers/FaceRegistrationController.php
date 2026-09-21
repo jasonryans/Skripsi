@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Face;
 use App\Models\User;
 use App\Support\AttendanceService;
+use App\Support\FaceImageNormalizer;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -17,8 +19,7 @@ class FaceRegistrationController extends Controller
 {
     public function __construct(
         private readonly AttendanceService $attendanceService,
-    ) {
-    }
+    ) {}
 
     public function index(): View
     {
@@ -51,13 +52,17 @@ class FaceRegistrationController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, FaceImageNormalizer $imageNormalizer): RedirectResponse
     {
         Gate::authorize('register-face');
 
         $validated = $request->validate([
             'jemaat_id' => ['required', 'exists:users,id'],
-            'image' => ['required', 'image', 'max:10240'],
+            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,gif,bmp,webp,heic,heif', 'max:10240'],
+        ], [
+            'image.uploaded' => 'Foto gagal diunggah. Ukuran foto maksimal 10 MB.',
+            'image.mimes' => 'Foto harus berformat JPG, PNG, GIF, BMP, WebP, HEIC, atau HEIF.',
+            'image.max' => 'Ukuran foto maksimal 10 MB.',
         ]);
 
         $jemaat = User::findOrFail($validated['jemaat_id']);
@@ -80,18 +85,31 @@ class FaceRegistrationController extends Controller
                 ->with('warning', 'Flask API belum dikonfigurasi. Foto wajah disimpan lokal sebagai placeholder.');
         }
 
+        $temporaryImagePath = null;
+
         try {
+            $normalizedImage = $imageNormalizer->normalize($request->file('image'));
+            $temporaryImagePath = $normalizedImage['temporary_path'];
+
             $response = Http::timeout((int) config('services.flask_api.timeout', 20))
                 ->attach(
                     'image',
-                    file_get_contents($request->file('image')->getRealPath()),
-                    $request->file('image')->getClientOriginalName(),
+                    file_get_contents($normalizedImage['path']),
+                    $normalizedImage['filename'],
                 )
                 ->post(rtrim($flaskUrl, '/').'/api/register-face', [
                     'jemaat_id' => $jemaat->id,
                 ]);
         } catch (ConnectionException) {
             return back()->with('error', 'Gagal terhubung ke Flask API. Cek konfigurasi backend Python nanti.');
+        } catch (\RuntimeException $exception) {
+            report($exception);
+
+            return back()->with('error', $exception->getMessage());
+        } finally {
+            if ($temporaryImagePath !== null) {
+                File::delete($temporaryImagePath);
+            }
         }
 
         if (! $response->successful() || ! $response->json('success')) {
