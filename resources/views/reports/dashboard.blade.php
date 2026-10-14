@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Laporan')
-@section('page_heading', 'Dashboard Laporan')
-@section('page_subtitle', 'Pantau distribusi status kehadiran dan rata-rata per komsel untuk evaluasi cepat.')
+@section('title', 'Laporan Kehadiran')
+@section('page_heading', 'Laporan Kehadiran')
+@section('page_subtitle', 'Evaluasi distribusi status kehadiran dan rata-rata per komsel berdasarkan periode yang dipilih.')
 
 @section('content')
     @php
@@ -21,7 +21,37 @@
         $statusChartHasData = $statusDistributionTotal > 0;
     @endphp
 
-    <div class="grid gap-4 md:grid-cols-3">
+    <section class="panel p-6 print:hidden">
+        <form action="{{ route($routeBase.'.reports.dashboard') }}" method="GET" class="grid gap-4 md:grid-cols-3">
+            <div>
+                <label class="label" for="tanggal_mulai">Tanggal Mulai</label>
+                <input id="tanggal_mulai" name="tanggal_mulai" type="date" class="input" value="{{ request('tanggal_mulai') }}">
+            </div>
+            <div>
+                <label class="label" for="tanggal_selesai">Tanggal Selesai</label>
+                <input id="tanggal_selesai" name="tanggal_selesai" type="date" class="input" value="{{ request('tanggal_selesai') }}">
+                @error('tanggal_selesai')
+                    <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="flex items-end gap-3">
+                <button type="submit" class="btn-primary">Terapkan</button>
+                <a href="{{ route($routeBase.'.reports.dashboard') }}" class="btn-secondary">Reset</a>
+            </div>
+        </form>
+    </section>
+
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-stone-600">
+            Periode: <span class="font-semibold text-stone-900">{{ $periode }}</span>
+        </p>
+        <div class="flex flex-wrap gap-3 print:hidden">
+            <a href="{{ route($routeBase.'.reports.eligibility') }}" class="btn-secondary">Laporan Eligibilitas →</a>
+            <button type="button" class="btn-primary" onclick="window.print()">Cetak</button>
+        </div>
+    </div>
+
+    <div class="mt-4 grid gap-4 md:grid-cols-3">
         <x-metric-card label="Total Pertemuan" :value="$summary['total_pertemuan']" />
         <x-metric-card label="Rata-rata Kehadiran" :value="$summary['rata_kehadiran'].'%'" />
         <x-metric-card label="Total Jemaat Terjangkau" :value="$summary['total_jemaat']" />

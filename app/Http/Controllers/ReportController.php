@@ -8,6 +8,7 @@ use App\Models\Pertemuan;
 use App\Models\User;
 use App\Support\AttendanceService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class ReportController extends Controller
@@ -17,14 +18,33 @@ class ReportController extends Controller
     ) {
     }
 
-    public function dashboard(): View
+    public function dashboard(Request $request): View
     {
-        $user = auth()->user();
+        $filters = $request->validate([
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+        ]);
+
+        $user = $request->user();
         $routeBase = $user->role;
         $managedIds = $this->attendanceService->managedKomselIds($user);
+        $tanggalMulai = $filters['tanggal_mulai'] ?? null;
+        $tanggalSelesai = $filters['tanggal_selesai'] ?? null;
+
+        $inPeriode = fn ($query) => $query
+            ->when($tanggalMulai, fn ($query) => $query->whereDate('tanggal', '>=', $tanggalMulai))
+            ->when($tanggalSelesai, fn ($query) => $query->whereDate('tanggal', '<=', $tanggalSelesai));
+
+        $periode = match (true) {
+            $tanggalMulai && $tanggalSelesai => Carbon::parse($tanggalMulai)->translatedFormat('d M Y').' – '.Carbon::parse($tanggalSelesai)->translatedFormat('d M Y'),
+            (bool) $tanggalMulai => 'Sejak '.Carbon::parse($tanggalMulai)->translatedFormat('d M Y'),
+            (bool) $tanggalSelesai => 'Hingga '.Carbon::parse($tanggalSelesai)->translatedFormat('d M Y'),
+            default => 'Semua waktu',
+        };
 
         $pertemuans = Pertemuan::with('komsel')
             ->when(! $user->isAdmin(), fn ($query) => $query->whereIn('komsel_id', $managedIds))
+            ->tap($inPeriode)
             ->get();
 
         $summary = [
@@ -40,12 +60,11 @@ class ReportController extends Controller
             ->merge(
                 Kehadiran::query()
                     ->selectRaw('status_kehadiran, COUNT(*) as total')
-                    ->when(
-                        ! $user->isAdmin(),
-                        fn ($query) => $query->whereHas(
-                            'pertemuan',
-                            fn ($pertemuanQuery) => $pertemuanQuery->whereIn('komsel_id', $managedIds)
-                        )
+                    ->whereHas(
+                        'pertemuan',
+                        fn ($pertemuanQuery) => $pertemuanQuery
+                            ->when(! $user->isAdmin(), fn ($query) => $query->whereIn('komsel_id', $managedIds))
+                            ->tap($inPeriode)
                     )
                     ->groupBy('status_kehadiran')
                     ->pluck('total', 'status_kehadiran')
@@ -55,7 +74,7 @@ class ReportController extends Controller
 
         $statusDistributionTotal = array_sum($statusDistribution);
 
-        $averageByKomsel = Komsel::withAvg('pertemuans', 'persentase_kehadiran')
+        $averageByKomsel = Komsel::withAvg(['pertemuans' => $inPeriode], 'persentase_kehadiran')
             ->when(! $user->isAdmin(), fn ($query) => $query->whereIn('id', $managedIds))
             ->orderByDesc('pertemuans_avg_persentase_kehadiran')
             ->get();
@@ -66,6 +85,7 @@ class ReportController extends Controller
             'statusDistributionTotal',
             'averageByKomsel',
             'routeBase',
+            'periode',
         ));
     }
 

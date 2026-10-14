@@ -14,18 +14,19 @@
         <x-metric-card label="Jemaat Aktif" :value="$stats['total_jemaat']" hint="Seluruh jemaat aktif di semua komsel" />
         <x-metric-card label="Komsel Aktif" :value="$stats['total_komsel']" hint="Komunitas sel yang masih berjalan" />
         <x-metric-card label="Pertemuan Bulan Ini" :value="$stats['pertemuan_bulan_ini']" hint="Pertemuan yang tercatat bulan berjalan" />
-        <x-metric-card label="Rata-rata Kehadiran" :value="$stats['rata_kehadiran'].'%'" hint="Rata-rata persentase kehadiran keseluruhan" />
+        <x-metric-card label="Rata-rata Kehadiran Bulan Ini" :value="$stats['rata_kehadiran'].'%'" hint="Rata-rata persentase kehadiran pertemuan bulan berjalan" />
     </div>
 
     <div class="mt-6">
         <section class="panel p-6">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran 4 Bulan Terakhir</h2>
                     <p class="mt-1 text-sm text-stone-500">
                         {{ $trendHasData ? 'Pergerakan rata-rata persentase kehadiran seluruh pertemuan.' : 'Line chart akan tampil setelah data pertemuan mulai tercatat.' }}
                     </p>
                 </div>
+                <a href="{{ route('admin.reports.dashboard') }}" class="btn-secondary">Lihat laporan lengkap →</a>
             </div>
             <div class="relative mt-6 h-72">
                 <canvas id="adminTrendChart" class="h-full w-full"></canvas>
@@ -41,31 +42,18 @@
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <section class="panel overflow-hidden">
             <div class="border-b border-stone-200 px-6 py-4">
-                <h2 class="text-lg font-semibold text-stone-900">Rata-rata Kehadiran per Komsel</h2>
+                <h2 class="text-lg font-semibold text-stone-900">Komsel Belum Mengadakan Pertemuan Bulan Ini</h2>
+                <p class="mt-1 text-sm text-stone-500">Komsel aktif yang perlu ditindaklanjuti.</p>
             </div>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
-                    <thead class="bg-stone-50 text-left text-stone-500">
-                        <tr>
-                            <th class="px-6 py-3 font-semibold">Komsel</th>
-                            <th class="px-6 py-3 font-semibold">Anggota</th>
-                            <th class="px-6 py-3 font-semibold">Rata-rata</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-stone-100">
-                        @forelse ($averageByKomsel as $komsel)
-                            <tr>
-                                <td class="px-6 py-4 font-medium text-stone-900">{{ $komsel->nama_komsel }}</td>
-                                <td class="px-6 py-4 text-stone-600">{{ $komsel->jemaats_count }}</td>
-                                <td class="px-6 py-4 text-stone-600">{{ number_format((float) $komsel->pertemuans_avg_persentase_kehadiran, 1) }}%</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="3" class="px-6 py-6 text-center text-stone-500">Belum ada data komsel.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="divide-y divide-stone-100">
+                @forelse ($komselsWithoutPertemuan as $komsel)
+                    <a href="{{ route('admin.komsels.show', $komsel) }}" class="flex items-center justify-between px-6 py-4 transition hover:bg-stone-50">
+                        <p class="font-medium text-stone-900">{{ $komsel->nama_komsel }}</p>
+                        <p class="text-sm text-stone-500">{{ $komsel->jemaats_count }} anggota</p>
+                    </a>
+                @empty
+                    <p class="px-6 py-6 text-sm text-stone-500">Semua komsel aktif sudah mengadakan pertemuan bulan ini.</p>
+                @endforelse
             </div>
         </section>
 
