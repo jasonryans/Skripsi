@@ -175,7 +175,7 @@ class AbsensiController extends Controller
 
         $this->attendanceService->recalculatePertemuan($pertemuan->fresh('kehadirans'));
 
-        return redirect()->route(auth()->user()->role.'.pertemuans.absensi', $pertemuan)
+        return redirect()->route(auth()->user()->role.'.pertemuans.show', $pertemuan)
             ->with('success', 'Absensi manual berhasil disimpan.');
     }
 
