@@ -23,7 +23,6 @@ return new class extends Migration
             ]);
 
             $table->timestamp('waktu_kehadiran')->nullable();
-            $table->text('evaluasi')->nullable();
             $table->float('confidence_score')->nullable();
             $table->timestamps();
         });

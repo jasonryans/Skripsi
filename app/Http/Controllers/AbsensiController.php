@@ -156,7 +156,6 @@ class AbsensiController extends Controller
         $validated = $request->validate([
             'attendance' => ['required', 'array'],
             'attendance.*.status' => ['required', 'in:hadir,izin,sakit,alpha'],
-            'attendance.*.evaluasi' => ['nullable', 'string'],
         ]);
 
         foreach ($validated['attendance'] as $kehadiranId => $payload) {
@@ -168,7 +167,6 @@ class AbsensiController extends Controller
 
             $record->update([
                 'status_kehadiran' => $payload['status'],
-                'evaluasi' => $payload['evaluasi'] ?? null,
                 'waktu_kehadiran' => $payload['status'] === 'hadir' ? ($record->waktu_kehadiran ?? now()) : null,
             ]);
         }

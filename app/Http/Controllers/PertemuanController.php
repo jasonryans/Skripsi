@@ -162,7 +162,6 @@ class PertemuanController extends Controller
         $validated = $request->validate([
             'attendance' => ['required', 'array'],
             'attendance.*.status_kehadiran' => ['required', Rule::in(['hadir', 'izin', 'sakit', 'alpha'])],
-            'attendance.*.evaluasi' => ['nullable', 'string'],
         ]);
 
         foreach ($validated['attendance'] as $kehadiranId => $row) {
@@ -174,7 +173,6 @@ class PertemuanController extends Controller
 
             $record->update([
                 'status_kehadiran' => $row['status_kehadiran'],
-                'evaluasi' => $row['evaluasi'] ?? null,
                 'waktu_kehadiran' => $row['status_kehadiran'] === 'hadir' ? ($record->waktu_kehadiran ?? now()) : null,
             ]);
         }

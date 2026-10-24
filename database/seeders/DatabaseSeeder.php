@@ -97,7 +97,6 @@ class DatabaseSeeder extends Seeder
                 'jemaat_id' => $memberId,
                 'status_kehadiran' => $position % 4 === 0 ? 'izin' : 'hadir',
                 'waktu_kehadiran' => $position % 4 === 0 ? null : Carbon::now()->subWeek()->setTime(19, 5 + $position),
-                'evaluasi' => $position % 4 === 0 ? 'Berhalangan hadir' : 'Mengikuti pertemuan dengan baik',
                 'confidence_score' => $position % 4 === 0 ? null : 0.82,
             ]);
         }

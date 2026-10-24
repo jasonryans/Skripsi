@@ -15,7 +15,6 @@ class Kehadiran extends Model
         'jemaat_id',
         'status_kehadiran',
         'waktu_kehadiran',
-        'evaluasi',
         'confidence_score',
     ];
 
