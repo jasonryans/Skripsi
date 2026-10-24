@@ -76,13 +76,12 @@
                                 <p class="font-medium text-stone-900">{{ $kehadiran->jemaat->nama }}</p>
                                 <p class="mt-1 text-sm text-stone-500">{{ $kehadiran->jemaat->email }}</p>
                             </div>
-                            <div class="grid flex-1 gap-4 md:grid-cols-[180px_1fr]">
+                            <div class="w-full lg:w-[180px]">
                                 <select name="attendance[{{ $kehadiran->id }}][status]" class="select">
                                     @foreach (['hadir', 'izin', 'sakit', 'alpha'] as $status)
                                         <option value="{{ $status }}" @selected($kehadiran->status_kehadiran === $status)>{{ ucfirst($status) }}</option>
                                     @endforeach
                                 </select>
-                                <input name="attendance[{{ $kehadiran->id }}][evaluasi]" type="text" value="{{ old('attendance.'.$kehadiran->id.'.evaluasi', $kehadiran->evaluasi) }}" class="input" placeholder="Evaluasi opsional">
                             </div>
                         </div>
                     </div>

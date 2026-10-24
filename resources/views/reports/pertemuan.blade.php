@@ -28,7 +28,6 @@
                         <th class="px-6 py-3 font-semibold">Status</th>
                         <th class="px-6 py-3 font-semibold">Waktu Hadir</th>
                         <th class="px-6 py-3 font-semibold">Confidence</th>
-                        <th class="px-6 py-3 font-semibold">Evaluasi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
@@ -39,11 +38,10 @@
                             <td class="px-6 py-4"><x-status-badge :value="$kehadiran->status_kehadiran" /></td>
                             <td class="px-6 py-4 text-stone-600">{{ $kehadiran->waktu_kehadiran?->translatedFormat('d M Y H:i') ?? '-' }}</td>
                             <td class="px-6 py-4 text-stone-600">{{ $kehadiran->confidence_score ? number_format($kehadiran->confidence_score, 2) : '-' }}</td>
-                            <td class="px-6 py-4 text-stone-600">{{ $kehadiran->evaluasi ?: '-' }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-10 text-center text-stone-500">Belum ada data kehadiran.</td>
+                            <td colspan="5"class="px-6 py-10 text-center text-stone-500">Belum ada data kehadiran.</td>
                         </tr>
                     @endforelse
                 </tbody>
