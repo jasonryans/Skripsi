@@ -10,11 +10,13 @@
         $trendHasData = $trendValues->contains(fn ($value) => (float) $value > 0);
     @endphp
 
-    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-metric-card label="Jemaat Aktif" :value="$stats['total_jemaat']" hint="Seluruh jemaat aktif di semua komsel" />
         <x-metric-card label="Komsel Aktif" :value="$stats['total_komsel']" hint="Komunitas sel yang masih berjalan" />
         <x-metric-card label="Pertemuan Bulan Ini" :value="$stats['pertemuan_bulan_ini']" hint="Pertemuan yang tercatat bulan berjalan" />
-        <x-metric-card label="Rata-rata Kehadiran Bulan Ini" :value="$stats['rata_kehadiran'].'%'" hint="Rata-rata persentase kehadiran pertemuan bulan berjalan" />
+        <a href="{{ route('admin.reports.eligibility', ['sort' => 'asc']) }}" class="block transition hover:opacity-80">
+            <x-metric-card class="h-full" label="Jemaat Kehadiran < 50%" :value="$stats['jemaat_kehadiran_rendah']" hint="Lihat daftar →" />
+        </a>
     </div>
 
     <div class="mt-6">
@@ -47,7 +49,7 @@
             </div>
             <div class="divide-y divide-stone-100">
                 @forelse ($komselsWithoutPertemuan as $komsel)
-                    <a href="{{ route('admin.komsels.show', $komsel) }}" class="flex items-center justify-between px-6 py-4 transition hover:bg-stone-50">
+                    <a href="{{ route('admin.reports.komsel', $komsel) }}" class="flex items-center justify-between px-6 py-4 transition hover:bg-stone-50">
                         <p class="font-medium text-stone-900">{{ $komsel->nama_komsel }}</p>
                         <p class="text-sm text-stone-500">{{ $komsel->jemaats_count }} anggota</p>
                     </a>

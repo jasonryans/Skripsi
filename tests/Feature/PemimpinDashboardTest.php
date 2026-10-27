@@ -93,7 +93,7 @@ it('uses all managed komsels and only the last four months for leader statistics
 
     $response->assertOk();
     expect($response->viewData('stats'))->toMatchArray([
-        'jumlah_anggota' => 2,
+        'jumlah_anggota' => 3,
         'total_pertemuan' => 4,
         'pertemuan_bulan_ini' => 1,
         'rata_kehadiran' => 76.3,

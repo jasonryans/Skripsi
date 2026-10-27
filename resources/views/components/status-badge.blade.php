@@ -2,8 +2,8 @@
 
 @php
     $palette = match ($value) {
-        'aktif', 'hadir', 'Eligible' => 'bg-emerald-100 text-emerald-800',
-        'nonaktif', 'alpha', 'Tidak Eligible' => 'bg-rose-100 text-rose-800',
+        'aktif', 'hadir', 'Aktif' => 'bg-emerald-100 text-emerald-800',
+        'nonaktif', 'alpha', 'Kurang Aktif' => 'bg-rose-100 text-rose-800',
         'izin' => 'bg-amber-100 text-amber-800',
         'sakit' => 'bg-sky-100 text-sky-800',
         'admin' => 'bg-stone-900 text-white',

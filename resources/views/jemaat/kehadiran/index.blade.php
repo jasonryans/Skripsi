@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <x-metric-card label="Persentase Kehadiran" :value="$fourMonths['persentase'].'%'" />
+        <x-metric-card label="Persentase Kehadiran" :value="$recent['persentase'].'%'" />
         <x-metric-card label="Breakdown Hadir" :value="$overall['hadir']" hint="Izin: {{ $overall['izin'] }}, Sakit: {{ $overall['sakit'] }}, Alpha: {{ $overall['alpha'] }}" />
     </div>
 

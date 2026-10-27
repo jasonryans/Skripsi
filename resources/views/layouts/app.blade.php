@@ -23,7 +23,6 @@
                         ['label' => 'Komsel', 'route' => route('admin.komsels.index'), 'active' => request()->routeIs('admin.komsels.*')],
                         ['label' => 'Registrasi Wajah', 'route' => route('admin.faces.index'), 'active' => request()->routeIs('admin.faces.*')],
                         ['label' => 'Pertemuan', 'route' => route('admin.pertemuans.index'), 'active' => request()->routeIs('admin.pertemuans.*')],
-                        ['label' => 'Laporan', 'route' => route('admin.reports.dashboard'), 'active' => request()->routeIs('admin.reports.*')],
                     ],
                     'pemimpin', 'sekretaris' => [
                         ['label' => 'Dashboard', 'route' => route($base.'.dashboard'), 'active' => request()->routeIs($base.'.dashboard')],

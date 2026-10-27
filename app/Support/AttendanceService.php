@@ -6,11 +6,15 @@ use App\Models\Kehadiran;
 use App\Models\Komsel;
 use App\Models\Pertemuan;
 use App\Models\User;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class AttendanceService
 {
+    public const EVALUATION_MEETINGS = 16;
+
     public function managedKomselIds(User $user): Collection
     {
         if ($user->isAdmin()) {
@@ -35,7 +39,52 @@ class AttendanceService
             });
         }
 
-        $kehadirans = $query->get();
+        return $this->summarize($query->get());
+    }
+
+    /**
+     * Ringkasan dari N pertemuan terakhir jemaat (tanggal <= hari ini). Bulan tanpa
+     * pertemuan otomatis terlewati karena yang dihitung adalah pertemuan, bukan bulan.
+     */
+    public function recentSummaryForUser(User $user, int $limit = self::EVALUATION_MEETINGS): array
+    {
+        $kehadirans = $this->recentKehadiranQuery($user->kehadirans()->getQuery())
+            ->limit($limit)
+            ->get();
+
+        return $this->summarize($kehadirans) + [
+            'periode_mulai' => $kehadirans->isEmpty() ? null : Carbon::parse($kehadirans->min('tanggal_pertemuan'))->toDateString(),
+            'periode_selesai' => $kehadirans->isEmpty() ? null : Carbon::parse($kehadirans->max('tanggal_pertemuan'))->toDateString(),
+        ];
+    }
+
+    /**
+     * Jumlah jemaat aktif yang persentase kehadirannya (N pertemuan terakhir) di bawah syarat eligible.
+     */
+    public function lowAttendanceCount(int $limit = self::EVALUATION_MEETINGS): int
+    {
+        return $this->recentKehadiranQuery(Kehadiran::query())
+            ->join('users', 'kehadirans.jemaat_id', '=', 'users.id')
+            ->whereIn('users.role', User::ATTENDEE_ROLES)
+            ->where('users.status', 'aktif')
+            ->get()
+            ->groupBy('jemaat_id')
+            ->filter(fn (Collection $rows) => ! $this->summarize($rows->take($limit))['eligible'])
+            ->count();
+    }
+
+    private function recentKehadiranQuery(Builder $query): Builder
+    {
+        return $query
+            ->select('kehadirans.*', 'pertemuans.tanggal as tanggal_pertemuan')
+            ->join('pertemuans', 'kehadirans.pertemuan_id', '=', 'pertemuans.id')
+            ->whereDate('pertemuans.tanggal', '<=', now()->toDateString())
+            ->orderByDesc('pertemuans.tanggal')
+            ->orderByDesc('pertemuans.id');
+    }
+
+    private function summarize(Collection $kehadirans): array
+    {
         $total = $kehadirans->count();
         $hadir = $kehadirans->where('status_kehadiran', 'hadir')->count();
         $izin = $kehadirans->where('status_kehadiran', 'izin')->count();

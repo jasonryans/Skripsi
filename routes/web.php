@@ -48,6 +48,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::prefix('reports')->name('reports.')->group(function (): void {
         Route::get('/', [ReportController::class, 'dashboard'])->name('dashboard');
         Route::get('/eligibility', [ReportController::class, 'eligibility'])->name('eligibility');
+        Route::get('/komsel/{komsel}', [ReportController::class, 'komsel'])->name('komsel');
         Route::get('/pertemuan/{pertemuan}', [ReportController::class, 'pertemuan'])->name('pertemuan');
         Route::get('/jemaat/{jemaat}', [ReportController::class, 'jemaat'])->name('jemaat');
     });
@@ -70,6 +71,7 @@ foreach (['pemimpin', 'sekretaris'] as $role) {
         Route::prefix('reports')->name('reports.')->group(function (): void {
             Route::get('/', [ReportController::class, 'dashboard'])->name('dashboard');
             Route::get('/eligibility', [ReportController::class, 'eligibility'])->name('eligibility');
+            Route::get('/komsel/{komsel}', [ReportController::class, 'komsel'])->name('komsel');
             Route::get('/pertemuan/{pertemuan}', [ReportController::class, 'pertemuan'])->name('pertemuan');
             Route::get('/jemaat/{jemaat}', [ReportController::class, 'jemaat'])->name('jemaat');
         });

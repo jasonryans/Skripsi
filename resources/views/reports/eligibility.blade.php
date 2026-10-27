@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Eligibilitas')
+@section('title', 'Laporan Kehadiran Jemaat')
 @section('page_heading', 'Laporan Persentase Kehadiran')
-@section('page_subtitle', 'Sorot jemaat yang sudah atau belum memenuhi syarat minimal 50% kehadiran empat bulan terakhir.')
+@section('page_subtitle', 'Sorot jemaat yang sudah atau belum memenuhi syarat minimal 50% kehadiran pada 16 pertemuan terakhir.')
 
 @section('content')
     <section class="panel p-6">
@@ -42,20 +42,25 @@
                         <th class="px-6 py-3 font-semibold">Total Pertemuan</th>
                         <th class="px-6 py-3 font-semibold">Total Hadir</th>
                         <th class="px-6 py-3 font-semibold">Persentase</th>
-                        <th class="px-6 py-3 font-semibold">Eligibilitas</th>
+                        <th class="px-6 py-3 font-semibold">Keterangan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @forelse ($jemaats as $row)
                         <tr>
                             <td class="px-6 py-4 text-stone-500">{{ $loop->iteration }}</td>
-                            <td class="px-6 py-4 font-medium text-stone-900">{{ $row['user']->nama }}</td>
+                            <td class="px-6 py-4 font-medium text-stone-900">
+                                {{ $row['user']->nama }}
+                                @if ($row['user']->role !== 'jemaat')
+                                    <span class="ml-2"><x-status-badge :value="$row['user']->role" /></span>
+                                @endif
+                            </td>
                             <td class="px-6 py-4 text-stone-600">{{ $row['komsel'] ?: '-' }}</td>
                             <td class="px-6 py-4 text-stone-600">{{ $row['summary']['total'] }}</td>
                             <td class="px-6 py-4 text-stone-600">{{ $row['summary']['hadir'] }}</td>
                             <td class="px-6 py-4 text-stone-600">{{ $row['summary']['persentase'] }}%</td>
                             <td class="px-6 py-4">
-                                <x-status-badge :value="$row['summary']['eligible'] ? 'Eligible' : 'Tidak Eligible'" />
+                                <x-status-badge :value="$row['summary']['eligible'] ? 'Aktif' : 'Kurang Aktif'" />
                             </td>
                         </tr>
                     @empty
