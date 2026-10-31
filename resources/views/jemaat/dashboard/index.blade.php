@@ -2,11 +2,11 @@
 
 @section('title', 'Dashboard Jemaat')
 @section('page_heading', 'Dashboard Jemaat')
-@section('page_subtitle', 'Lihat riwayat kehadiran, persentase 4 bulan terakhir, dan agenda pertemuan mendatang.')
+@section('page_subtitle', 'Lihat riwayat kehadiran, persentase 16 pertemuan terakhir, dan agenda pertemuan mendatang.')
 
 @section('content')
 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-    <x-metric-card label="Persentase Kehadiran" :value="$fourMonths['persentase'].'%'" />
+    <x-metric-card label="Persentase Kehadiran" :value="$recent['persentase'].'%'" />
     <x-metric-card label="Total Pertemuan Diikuti" :value="$overall['hadir']" />
 </div>
 

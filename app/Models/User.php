@@ -14,6 +14,8 @@ class User extends Authenticatable implements CanResetPasswordContract
 {
     use CanResetPassword, HasFactory, Notifiable;
 
+    public const ATTENDEE_ROLES = ['jemaat', 'pemimpin', 'sekretaris'];
+
     /**
      * The attributes that are mass assignable.
      *

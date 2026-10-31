@@ -38,8 +38,8 @@ class KehadiranController extends Controller
 
         $kehadirans = $query->paginate(10)->withQueryString();
         $overall = $this->attendanceService->summaryForUser($jemaat);
-        $fourMonths = $this->attendanceService->summaryForUser($jemaat, now()->subMonths(4)->startOfDay());
+        $recent = $this->attendanceService->recentSummaryForUser($jemaat);
 
-        return view('jemaat.kehadiran.index', compact('kehadirans', 'overall', 'fourMonths'));
+        return view('jemaat.kehadiran.index', compact('kehadirans', 'overall', 'recent'));
     }
 }

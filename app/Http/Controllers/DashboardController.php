@@ -38,6 +38,7 @@ class DashboardController extends Controller
             'total_komsel' => Komsel::where('status', 'aktif')->count(),
             'pertemuan_bulan_ini' => Pertemuan::query()->tap($thisMonth)->count(),
             'rata_kehadiran' => round((float) Pertemuan::query()->tap($thisMonth)->avg('persentase_kehadiran'), 1),
+            'jemaat_kehadiran_rendah' => $this->attendanceService->lowAttendanceCount(),
         ];
 
         $trend = $this->monthlyTrend(Pertemuan::query()->get());
@@ -59,7 +60,7 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
         $overall = $this->attendanceService->summaryForUser($user);
-        $fourMonths = $this->attendanceService->summaryForUser($user, now()->subMonths(4)->startOfDay());
+        $recent = $this->attendanceService->recentSummaryForUser($user);
         $recentAttendances = $user->kehadirans()
             ->select('kehadirans.*')
             ->join('pertemuans', 'kehadirans.pertemuan_id', '=', 'pertemuans.id')
@@ -75,7 +76,7 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return view('jemaat.dashboard.index', compact('overall', 'fourMonths', 'recentAttendances', 'upcomingPertemuans'));
+        return view('jemaat.dashboard.index', compact('overall', 'recent', 'recentAttendances', 'upcomingPertemuans'));
     }
 
     private function leaderDashboard(string $role): View
@@ -97,7 +98,7 @@ class DashboardController extends Controller
         $stats = [
             'jumlah_anggota' => $managedKomsels
                 ->flatMap(fn(Komsel $komsel) => $komsel->jemaats)
-                ->where('role', 'jemaat')
+                ->whereIn('role', User::ATTENDEE_ROLES)
                 ->unique('id')
                 ->count(),
             'total_pertemuan' => $recentPeriodPertemuans->count(),
@@ -112,10 +113,10 @@ class DashboardController extends Controller
         if ($managedKomsels->isNotEmpty()) {
             $lowAttendanceMembers = $managedKomsels
                 ->flatMap(fn(Komsel $komsel) => $komsel->jemaats)
-                ->where('role', 'jemaat')
+                ->whereIn('role', User::ATTENDEE_ROLES)
                 ->unique('id')
                 ->map(function (User $jemaat) {
-                    $summary = $this->attendanceService->summaryForUser($jemaat, $this->fourMonthsStart());
+                    $summary = $this->attendanceService->recentSummaryForUser($jemaat);
 
                     return [
                         'user' => $jemaat,

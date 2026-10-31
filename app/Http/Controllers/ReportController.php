@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Kehadiran;
 use App\Models\Komsel;
 use App\Models\Pertemuan;
 use App\Models\User;
@@ -50,40 +49,23 @@ class ReportController extends Controller
         $summary = [
             'total_pertemuan' => $pertemuans->count(),
             'rata_kehadiran' => round((float) $pertemuans->avg('persentase_kehadiran'), 1),
-            'total_jemaat' => User::where('role', 'jemaat')
+            'total_jemaat' => User::whereIn('role', User::ATTENDEE_ROLES)
                 ->when(! $user->isAdmin(), fn ($query) => $query->whereHas('komsels', fn ($komselQuery) => $komselQuery->whereIn('komsels.id', $managedIds)))
                 ->count(),
         ];
 
-        $statusDistribution = collect(['hadir', 'izin', 'sakit', 'alpha'])
-            ->mapWithKeys(fn (string $status) => [$status => 0])
-            ->merge(
-                Kehadiran::query()
-                    ->selectRaw('status_kehadiran, COUNT(*) as total')
-                    ->whereHas(
-                        'pertemuan',
-                        fn ($pertemuanQuery) => $pertemuanQuery
-                            ->when(! $user->isAdmin(), fn ($query) => $query->whereIn('komsel_id', $managedIds))
-                            ->tap($inPeriode)
-                    )
-                    ->groupBy('status_kehadiran')
-                    ->pluck('total', 'status_kehadiran')
-            )
-            ->map(fn ($total) => (int) $total)
-            ->all();
-
-        $statusDistributionTotal = array_sum($statusDistribution);
-
-        $averageByKomsel = Komsel::withAvg(['pertemuans' => $inPeriode], 'persentase_kehadiran')
+        $komselEvaluasi = Komsel::where('status', 'aktif')
             ->when(! $user->isAdmin(), fn ($query) => $query->whereIn('id', $managedIds))
-            ->orderByDesc('pertemuans_avg_persentase_kehadiran')
+            ->withCount(['pertemuans' => $inPeriode])
+            ->withAvg(['pertemuans' => $inPeriode], 'persentase_kehadiran')
+            ->withMax(['pertemuans' => $inPeriode], 'tanggal')
+            ->orderBy('pertemuans_count')
+            ->orderBy('nama_komsel')
             ->get();
 
         return view('reports.dashboard', compact(
             'summary',
-            'statusDistribution',
-            'statusDistributionTotal',
-            'averageByKomsel',
+            'komselEvaluasi',
             'routeBase',
             'periode',
         ));
@@ -115,12 +97,78 @@ class ReportController extends Controller
 
         $jemaat->load(['kehadirans.pertemuan.komsel', 'komsels']);
         $overall = $this->attendanceService->summaryForUser($jemaat);
-        $fourMonths = $this->attendanceService->summaryForUser($jemaat, now()->subMonths(4)->startOfDay());
+        $recent = $this->attendanceService->recentSummaryForUser($jemaat);
 
         return view('reports.jemaat', [
             'jemaat' => $jemaat,
             'overall' => $overall,
-            'fourMonths' => $fourMonths,
+            'recent' => $recent,
+            'routeBase' => $user->role,
+        ]);
+    }
+
+    public function komsel(Komsel $komsel): View
+    {
+        $user = auth()->user();
+
+        abort_unless(
+            $this->attendanceService->canManageKomsel($user, $komsel->id),
+            403,
+            'Komsel ini tidak berada dalam pengelolaan Anda.',
+        );
+
+        $pertemuans = $komsel->pertemuans()
+            ->with('kehadirans')
+            ->whereDate('tanggal', '<=', now()->toDateString())
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->limit(AttendanceService::EVALUATION_MEETINGS)
+            ->get()
+            ->sortBy(fn (Pertemuan $pertemuan) => [$pertemuan->tanggal->timestamp, $pertemuan->id])
+            ->values();
+
+        $statuses = $pertemuans
+            ->flatMap(fn (Pertemuan $pertemuan) => $pertemuan->kehadirans)
+            ->groupBy('jemaat_id')
+            ->map(fn ($kehadirans) => $kehadirans->pluck('status_kehadiran', 'pertemuan_id'));
+
+        $jemaats = $komsel->jemaats()
+            ->whereIn('role', User::ATTENDEE_ROLES)
+            ->orderBy('nama')
+            ->get()
+            ->map(function (User $jemaat) use ($statuses) {
+                $jemaatStatuses = $statuses->get($jemaat->id, collect());
+                $total = $jemaatStatuses->count();
+                $hadir = $jemaatStatuses->filter(fn (string $status) => $status === 'hadir')->count();
+                $persentase = $total > 0 ? round(($hadir / $total) * 100, 1) : 0.0;
+
+                return [
+                    'user' => $jemaat,
+                    'statuses' => $jemaatStatuses,
+                    'summary' => [
+                        'total' => $total,
+                        'hadir' => $hadir,
+                        'persentase' => $persentase,
+                        'eligible' => $persentase >= 50,
+                    ],
+                ];
+            });
+
+        $summary = [
+            'total_pertemuan' => $pertemuans->count(),
+            'rata_kehadiran' => round((float) $pertemuans->avg('persentase_kehadiran'), 1),
+            'jumlah_anggota' => $jemaats->count(),
+            'jumlah_eligible' => $jemaats->where('summary.eligible', true)->count(),
+        ];
+
+        return view('reports.komsel', [
+            'komsel' => $komsel,
+            'pertemuans' => $pertemuans,
+            'jemaats' => $jemaats,
+            'summary' => $summary,
+            'periode' => $pertemuans->isEmpty()
+                ? 'Belum ada pertemuan'
+                : $pertemuans->first()->tanggal->translatedFormat('d M Y').' – '.$pertemuans->last()->tanggal->translatedFormat('d M Y'),
             'routeBase' => $user->role,
         ]);
     }
@@ -130,16 +178,15 @@ class ReportController extends Controller
         $user = $request->user();
         $routeBase = $user->role;
         $managedIds = $this->attendanceService->managedKomselIds($user);
-        $fourMonthsAgo = now()->subMonths(4)->startOfDay();
 
-        $jemaats = User::where('role', 'jemaat')
+        $jemaats = User::whereIn('role', User::ATTENDEE_ROLES)
             ->where('status', 'aktif')
             ->when(! $user->isAdmin(), fn ($query) => $query->whereHas('komsels', fn ($komselQuery) => $komselQuery->whereIn('komsels.id', $managedIds)))
             ->when($request->filled('komsel_id'), fn ($query) => $query->whereHas('komsels', fn ($komselQuery) => $komselQuery->where('komsels.id', $request->komsel_id)))
             ->with('komsels')
             ->get()
-            ->map(function (User $jemaat) use ($fourMonthsAgo) {
-                $summary = $this->attendanceService->summaryForUser($jemaat, $fourMonthsAgo);
+            ->map(function (User $jemaat) {
+                $summary = $this->attendanceService->recentSummaryForUser($jemaat);
 
                 return [
                     'user' => $jemaat,

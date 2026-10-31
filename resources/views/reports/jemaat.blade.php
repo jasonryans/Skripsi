@@ -2,7 +2,7 @@
 
 @section('title', 'Laporan Jemaat')
 @section('page_heading', 'Laporan Kehadiran Jemaat')
-@section('page_subtitle', 'Riwayat kehadiran per jemaat beserta ringkasan overall dan periode 4 bulan terakhir.')
+@section('page_subtitle', 'Riwayat kehadiran per jemaat beserta ringkasan overall dan 16 pertemuan terakhir.')
 
 @section('content')
     <section class="panel p-6">
@@ -12,13 +12,13 @@
                 <p class="mt-1 text-sm text-stone-500">{{ $jemaat->komsels->pluck('nama_komsel')->implode(', ') }}</p>
             </div>
             <div class="flex gap-3">
-                <x-status-badge :value="$fourMonths['eligible'] ? 'Eligible' : 'Tidak Eligible'" />
+                <x-status-badge :value="$recent['eligible'] ? 'Aktif' : 'Kurang Aktif'" />
             </div>
         </div>
 
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <x-metric-card label="Persentase Overall" :value="$overall['persentase'].'%'" />
-            <x-metric-card label="Persentase 4 Bulan" :value="$fourMonths['persentase'].'%'" />
+            <x-metric-card label="Persentase 16 Pertemuan Terakhir" :value="$recent['persentase'].'%'" />
             <x-metric-card label="Total Hadir" :value="$overall['hadir']" />
             <x-metric-card label="Total Alpha" :value="$overall['alpha']" />
         </div>

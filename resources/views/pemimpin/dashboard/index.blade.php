@@ -35,7 +35,6 @@
                 <article class="dashboard-stat-card">
                     <p class="dashboard-stat-label">Total Pertemuan</p>
                     <p class="dashboard-stat-value">{{ $stats['total_pertemuan'] }}</p>
-                    <p class="dashboard-stat-hint">Akumulasi 4 bulan terakhir</p>
                 </article>
 
                 <article class="dashboard-stat-card">
@@ -47,7 +46,7 @@
                 <article class="dashboard-stat-card">
                     <p class="dashboard-stat-label">Rata-rata Hadir</p>
                     <p class="dashboard-stat-value">{{ $stats['rata_kehadiran'] }}%</p>
-                    <p class="dashboard-stat-hint">Rata-rata persentase 4 bulan terakhir</p>
+                    <p class="dashboard-stat-hint">Rata-rata kehadiran</p>
                 </article>
             </div>
         </section>
@@ -140,8 +139,13 @@
                             <div class="px-4 py-4">
                                 <div class="flex items-center justify-between gap-4">
                                     <div>
-                                        <p class="font-medium text-stone-900">{{ $member['user']->nama }}</p>
-                                        <p class="mt-1 text-sm text-stone-500">{{ $member['summary']['hadir'] }} hadir dari {{ $member['summary']['total'] }} pertemuan dalam 4 bulan</p>
+                                        <p class="font-medium text-stone-900">
+                                            {{ $member['user']->nama }}
+                                            @if ($member['user']->role !== 'jemaat')
+                                                <span class="ml-2"><x-status-badge :value="$member['user']->role" /></span>
+                                            @endif
+                                        </p>
+                                        <p class="mt-1 text-sm text-stone-500">{{ $member['summary']['hadir'] }} hadir dari {{ $member['summary']['total'] }} pertemuan terakhir</p>
                                     </div>
                                 </div>
                             </div>
