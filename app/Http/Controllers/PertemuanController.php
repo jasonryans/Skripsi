@@ -27,7 +27,7 @@ class PertemuanController extends Controller
 
         $pertemuans = Pertemuan::with('komsel')
             ->when(! $user->isAdmin(), fn ($query) => $query->whereIn('komsel_id', $managedIds))
-            ->when($request->filled('komsel_id') && $user->isAdmin(), fn ($query) => $query->where('komsel_id', $request->komsel_id))
+            ->when($request->filled('komsel_id'), fn ($query) => $query->where('komsel_id', $request->komsel_id))
             ->when($request->filled('tanggal_mulai'), fn ($query) => $query->whereDate('tanggal', '>=', $request->tanggal_mulai))
             ->when($request->filled('tanggal_selesai'), fn ($query) => $query->whereDate('tanggal', '<=', $request->tanggal_selesai))
             ->orderByDesc('tanggal')

@@ -5,10 +5,11 @@
 @section('page_subtitle', 'Kelola agenda pertemuan komsel, data peserta, dan progres kehadiran.')
 
 @section('content')
+@php($showKomselFilter = $routeBase === 'admin' || $komsels->count() > 1)
 <section class="panel p-6">
     <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <form action="{{ route($routeBase.'.pertemuans.index') }}" method="GET" class="grid flex-1 gap-4 md:grid-cols-4">
-            @if ($routeBase === 'admin')
+            @if ($showKomselFilter)
             <div>
                 <label class="label" for="komsel_id">Komsel</label>
                 <select id="komsel_id" name="komsel_id" class="select">
@@ -30,7 +31,7 @@
                 <input id="tanggal_selesai" name="tanggal_selesai" type="date" value="{{ request('tanggal_selesai') }}" class="input">
             </div>
 
-            <div class="flex items-end gap-3 {{ $routeBase === 'admin' ? '' : 'md:col-span-2' }}">
+            <div class="flex items-end gap-3 {{ $showKomselFilter ? '' : 'md:col-span-2' }}">
                 <button type="submit" class="btn-primary">Filter</button>
                 <a href="{{ route($routeBase.'.pertemuans.index') }}" class="btn-secondary">Reset</a>
             </div>
