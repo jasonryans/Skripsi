@@ -15,7 +15,7 @@
         <x-metric-card label="Komsel Aktif" :value="$stats['total_komsel']" hint="Komunitas sel yang masih berjalan" />
         <x-metric-card label="Pertemuan Bulan Ini" :value="$stats['pertemuan_bulan_ini']" hint="Pertemuan yang tercatat bulan berjalan" />
         <a href="{{ route('admin.reports.eligibility', ['sort' => 'asc']) }}" class="block transition hover:opacity-80">
-            <x-metric-card class="h-full" label="Jemaat Kehadiran < 50%" :value="$stats['jemaat_kehadiran_rendah']" hint="Lihat daftar →" />
+            <x-metric-card class="h-full" :tone="$stats['jemaat_kehadiran_rendah'] > 0 ? 'warning' : 'default'" label="Jemaat Kehadiran < 50%" :value="$stats['jemaat_kehadiran_rendah']" hint="Perlu ditindaklanjuti — lihat daftar →" />
         </a>
     </div>
 
@@ -44,17 +44,24 @@
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <section class="panel overflow-hidden">
             <div class="border-b border-stone-200 px-6 py-4">
-                <h2 class="text-lg font-semibold text-stone-900">Komsel Belum Mengadakan Pertemuan Bulan Ini</h2>
-                <p class="mt-1 text-sm text-stone-500">Komsel aktif yang perlu ditindaklanjuti.</p>
+                <h2 class="text-lg font-semibold text-stone-900">Pertemuan Komsel Bulan Ini</h2>
+                <p class="mt-1 text-sm text-stone-500">Komsel dengan pertemuan paling sedikit tampil di atas.</p>
             </div>
             <div class="divide-y divide-stone-100">
-                @forelse ($komselsWithoutPertemuan as $komsel)
-                    <a href="{{ route('admin.reports.komsel', $komsel) }}" class="flex items-center justify-between px-6 py-4 transition hover:bg-stone-50">
-                        <p class="font-medium text-stone-900">{{ $komsel->nama_komsel }}</p>
-                        <p class="text-sm text-stone-500">{{ $komsel->jemaats_count }} anggota</p>
+                @forelse ($komselActivity as $komsel)
+                    <a href="{{ route('admin.reports.komsel', $komsel) }}" class="flex items-center justify-between gap-3 px-6 py-4 transition hover:bg-stone-50">
+                        <div class="min-w-0">
+                            <p class="font-medium text-stone-900">{{ $komsel->nama_komsel }}</p>
+                            <p class="mt-1 text-sm text-stone-500">
+                                {{ $komsel->pertemuans_max_tanggal ? 'Terakhir ' . \Illuminate\Support\Carbon::parse($komsel->pertemuans_max_tanggal)->translatedFormat('d M Y') : 'Belum pernah bertemu' }}
+                            </p>
+                        </div>
+                        <span class="{{ $komsel->pertemuan_bulan_ini_count === 0 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800' }} inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-semibold">
+                            {{ $komsel->pertemuan_bulan_ini_count }} pertemuan
+                        </span>
                     </a>
                 @empty
-                    <p class="px-6 py-6 text-sm text-stone-500">Semua komsel aktif sudah mengadakan pertemuan bulan ini.</p>
+                    <p class="px-6 py-6 text-sm text-stone-500">Belum ada komsel aktif.</p>
                 @endforelse
             </div>
         </section>
@@ -66,8 +73,21 @@
             <div class="divide-y divide-stone-100">
                 @forelse ($recentPertemuans as $pertemuan)
                     <a href="{{ route('admin.pertemuans.show', $pertemuan) }}" class="block px-6 py-4 transition hover:bg-stone-50">
-                        <p class="font-medium text-stone-900">{{ $pertemuan->topik_firman }}</p>
-                        <p class="mt-1 text-sm text-stone-500">{{ $pertemuan->komsel->nama_komsel }} • {{ $pertemuan->tanggal->translatedFormat('d M Y') }}</p>
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-medium text-stone-900">{{ $pertemuan->topik_firman }}</p>
+                                <p class="mt-1 text-sm text-stone-500">{{ $pertemuan->komsel->nama_komsel }} • {{ $pertemuan->tanggal->translatedFormat('d M Y') }}</p>
+                            </div>
+                            @php
+                                $persen = (float) $pertemuan->persentase_kehadiran;
+                                $badgeClass = $persen < 50
+                                    ? 'bg-rose-100 text-rose-800'
+                                    : ($persen < 75 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+                            @endphp
+                            <span class="{{ $badgeClass }} inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-semibold">
+                                {{ rtrim(rtrim(number_format($persen, 1), '0'), '.') }}%
+                            </span>
+                        </div>
                     </a>
                 @empty
                     <p class="px-6 py-6 text-sm text-stone-500">Belum ada pertemuan tercatat.</p>

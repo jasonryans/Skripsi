@@ -27,14 +27,15 @@ class DashboardController extends Controller
     {
         $recentPertemuans = Pertemuan::with('komsel')->latest('tanggal')->limit(5)->get();
         $thisMonth = fn ($query) => $query->whereMonth('tanggal', now()->month)->whereYear('tanggal', now()->year);
-        $komselsWithoutPertemuan = Komsel::where('status', 'aktif')
-            ->whereDoesntHave('pertemuans', $thisMonth)
-            ->withCount('jemaats')
+        $komselActivity = Komsel::where('status', 'aktif')
+            ->withCount(['pertemuans as pertemuan_bulan_ini_count' => $thisMonth])
+            ->withMax('pertemuans', 'tanggal')
+            ->orderBy('pertemuan_bulan_ini_count')
             ->orderBy('nama_komsel')
             ->get();
 
         $stats = [
-            'total_jemaat' => User::where('role', 'jemaat')->where('status', 'aktif')->count(),
+            'total_jemaat' => User::whereIn('role', User::ATTENDEE_ROLES)->where('status', 'aktif')->count(),
             'total_komsel' => Komsel::where('status', 'aktif')->count(),
             'pertemuan_bulan_ini' => Pertemuan::query()->tap($thisMonth)->count(),
             'rata_kehadiran' => round((float) Pertemuan::query()->tap($thisMonth)->avg('persentase_kehadiran'), 1),
@@ -43,7 +44,7 @@ class DashboardController extends Controller
 
         $trend = $this->monthlyTrend(Pertemuan::query()->get());
 
-        return view('admin.dashboard.index', compact('stats', 'recentPertemuans', 'komselsWithoutPertemuan', 'trend'));
+        return view('admin.dashboard.index', compact('stats', 'recentPertemuans', 'komselActivity', 'trend'));
     }
 
     public function pemimpinDashboard(): View
