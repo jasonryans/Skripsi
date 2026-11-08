@@ -2,12 +2,17 @@
     'label',
     'value',
     'hint' => null,
+    'tone' => 'default',
 ])
 
-<div {{ $attributes->merge(['class' => 'panel p-6']) }}>
-    <p class="text-sm font-medium text-stone-500">{{ $label }}</p>
-    <p class="mt-3 text-3xl font-semibold tracking-tight text-stone-900">{{ $value }}</p>
+@php
+    $isWarning = $tone === 'warning';
+@endphp
+
+<div {{ $attributes->merge(['class' => 'panel p-6' . ($isWarning ? ' border-rose-300 bg-rose-50' : '')]) }}>
+    <p class="text-sm font-medium {{ $isWarning ? 'text-rose-700' : 'text-stone-500' }}">{{ $label }}</p>
+    <p class="mt-3 text-3xl font-semibold tracking-tight {{ $isWarning ? 'text-rose-700' : 'text-stone-900' }}">{{ $value }}</p>
     @if ($hint)
-        <p class="mt-2 text-sm text-stone-500">{{ $hint }}</p>
+        <p class="mt-2 text-sm {{ $isWarning ? 'font-semibold text-rose-700' : 'text-stone-500' }}">{{ $hint }}</p>
     @endif
 </div>

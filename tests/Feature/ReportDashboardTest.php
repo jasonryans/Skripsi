@@ -92,7 +92,7 @@ it('links the report page to the eligibility report', function () {
         ->assertSee('Semua waktu');
 });
 
-it('lists active komsels without a meeting this month on the admin dashboard', function () {
+it('lists active komsels with this month\'s meeting count on the admin dashboard', function () {
     $admin = User::factory()->create([
         'role' => 'admin',
     ]);
@@ -123,6 +123,8 @@ it('lists active komsels without a meeting this month on the admin dashboard', f
     $response = $this->actingAs($admin)->get(route('admin.dashboard'));
 
     $response->assertOk();
-    expect($response->viewData('komselsWithoutPertemuan')->pluck('id')->all())->toBe([$idleKomsel->id]);
+    $activity = $response->viewData('komselActivity');
+    expect($activity->pluck('id')->all())->toBe([$idleKomsel->id, $activeKomsel->id]);
+    expect($activity->pluck('pertemuan_bulan_ini_count')->all())->toBe([0, 1]);
     expect($response->viewData('stats')['rata_kehadiran'])->toBe(90.0);
 });
