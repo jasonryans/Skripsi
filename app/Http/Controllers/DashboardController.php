@@ -100,34 +100,30 @@ class DashboardController extends Controller
             'jumlah_anggota' => $managedKomsels
                 ->flatMap(fn(Komsel $komsel) => $komsel->jemaats)
                 ->whereIn('role', User::ATTENDEE_ROLES)
+                ->where('status', 'aktif')
                 ->unique('id')
                 ->count(),
-            'total_pertemuan' => $recentPeriodPertemuans->count(),
+            'total_kehadiran' => (int) $recentPeriodPertemuans->sum('total_hadir'),
             'pertemuan_bulan_ini' => $pertemuans->filter(fn($pertemuan) => Carbon::parse($pertemuan->tanggal)->isCurrentMonth())->count(),
             'rata_kehadiran' => round((float) $recentPeriodPertemuans->avg('persentase_kehadiran'), 1),
         ];
 
-        $recentPertemuans = $pertemuans->take(5);
         $trend = $this->monthlyTrend($recentPeriodPertemuans);
-        $lowAttendanceMembers = collect();
 
-        if ($managedKomsels->isNotEmpty()) {
-            $lowAttendanceMembers = $managedKomsels
-                ->flatMap(fn(Komsel $komsel) => $komsel->jemaats)
-                ->whereIn('role', User::ATTENDEE_ROLES)
-                ->unique('id')
-                ->map(function (User $jemaat) {
-                    $summary = $this->attendanceService->recentSummaryForUser($jemaat);
+        $members = $managedKomsels
+            ->flatMap(fn(Komsel $komsel) => $komsel->jemaats)
+            ->whereIn('role', User::ATTENDEE_ROLES)
+            ->where('status', 'aktif')
+            ->unique('id')
+            ->map(fn(User $jemaat) => [
+                'user' => $jemaat,
+                'summary' => $this->attendanceService->recentSummaryForUser($jemaat),
+            ])
+            ->sortBy([['summary.persentase', 'asc'], ['user.nama', 'asc']]);
 
-                    return [
-                        'user' => $jemaat,
-                        'summary' => $summary,
-                    ];
-                })
-                ->filter(fn(array $row) => $row['summary']['persentase'] < 50)
-                ->sortBy('summary.persentase')
-                ->values();
-        }
+        // Aktif = persentase kehadiran (16 pertemuan terakhir) minimal 50%, sama dengan halaman laporan persentase.
+        $activeMembers = $members->filter(fn(array $row) => $row['summary']['eligible'])->values();
+        $lowAttendanceMembers = $members->reject(fn(array $row) => $row['summary']['eligible'])->values();
 
         $managedKomselLabel = $managedKomsels->isEmpty()
             ? 'Komsel belum ditetapkan'
@@ -139,8 +135,8 @@ class DashboardController extends Controller
             'managedKomsel',
             'managedKomselLabel',
             'stats',
-            'recentPertemuans',
             'trend',
+            'activeMembers',
             'lowAttendanceMembers',
         ));
     }
