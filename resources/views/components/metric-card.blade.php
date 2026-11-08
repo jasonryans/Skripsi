@@ -15,4 +15,7 @@
     @if ($hint)
         <p class="mt-2 text-sm {{ $isWarning ? 'font-semibold text-rose-700' : 'text-stone-500' }}">{{ $hint }}</p>
     @endif
+    @if (! $slot->isEmpty())
+        <div class="mt-3">{{ $slot }}</div>
+    @endif
 </div>
