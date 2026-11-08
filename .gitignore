@@ -46,4 +46,5 @@ target/
 *.pdf
 
 # Markdown documentation is kept outside repository history
+/plans
 *.md

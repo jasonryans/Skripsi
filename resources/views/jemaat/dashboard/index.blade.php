@@ -6,8 +6,10 @@
 
 @section('content')
 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-    <x-metric-card label="Persentase Kehadiran" :value="$recent['persentase'].'%'" />
-    <x-metric-card label="Total Pertemuan Diikuti" :value="$overall['hadir']" />
+    <x-metric-card label="Persentase Kehadiran" :value="$recent['persentase'].'%'">
+        <x-status-badge :value="$recent['eligible'] ? 'Aktif' : 'Kurang Aktif'" />
+    </x-metric-card>
+    <x-metric-card label="Total Pertemuan Diikuti" :value="$overall['hadir']" hint="Dari 16 pertemuan" />
 </div>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-2">
