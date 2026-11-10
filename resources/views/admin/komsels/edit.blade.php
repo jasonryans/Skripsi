@@ -5,7 +5,7 @@
 @section('page_subtitle', 'Perbarui informasi wilayah, nama komsel, dan status aktifnya.')
 
 @section('content')
-    <section class="panel p-6">
+    <section class="panel p-4 sm:p-6">
         <form action="{{ route('admin.komsels.update', $komsel) }}" method="POST" class="space-y-6">
             @csrf
             @method('PUT')

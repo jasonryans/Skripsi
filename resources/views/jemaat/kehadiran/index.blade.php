@@ -11,7 +11,7 @@
         <x-metric-card label="Breakdown Hadir" :value="$overall['hadir']" hint="Izin: {{ $overall['izin'] }}, Sakit: {{ $overall['sakit'] }}, Alpha: {{ $overall['alpha'] }}" />
     </div>
 
-    <section class="panel mt-6 p-6">
+    <section class="panel mt-6 p-4 sm:p-6">
         <form action="{{ route('jemaat.kehadiran.index') }}" method="GET" class="grid gap-4 md:grid-cols-4">
             <div>
                 <label class="label" for="bulan">Bulan</label>
@@ -47,27 +47,27 @@
             <table class="min-w-full text-sm">
                 <thead class="bg-stone-50 text-left text-stone-500">
                     <tr>
-                        <th class="px-6 py-3 font-semibold">No</th>
-                        <th class="px-6 py-3 font-semibold">Tanggal</th>
-                        <th class="px-6 py-3 font-semibold">Topik Firman</th>
-                        <th class="px-6 py-3 font-semibold">Nama Komsel</th>
-                        <th class="px-6 py-3 font-semibold">Status</th>
-                        <th class="px-6 py-3 font-semibold">Waktu Hadir</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">No</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Tanggal</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Topik Firman</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Nama Komsel</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Status</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Waktu Hadir</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @forelse ($kehadirans as $kehadiran)
                         <tr>
-                            <td class="px-6 py-4 text-stone-500">{{ $kehadirans->firstItem() + $loop->index }}</td>
-                            <td class="px-6 py-4 text-stone-600">{{ $kehadiran->pertemuan->tanggal->translatedFormat('d M Y') }}</td>
-                            <td class="px-6 py-4 font-medium text-stone-900">{{ $kehadiran->pertemuan->topik_firman }}</td>
-                            <td class="px-6 py-4 text-stone-600">{{ $kehadiran->pertemuan->komsel->nama_komsel }}</td>
-                            <td class="px-6 py-4"><x-status-badge :value="$kehadiran->status_kehadiran" /></td>
-                            <td class="px-6 py-4 text-stone-600">{{ $kehadiran->waktu_kehadiran?->translatedFormat('d M Y H:i') ?? '-' }}</td>
+                            <td class="px-3 sm:px-6 py-4 text-stone-500">{{ $kehadirans->firstItem() + $loop->index }}</td>
+                            <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $kehadiran->pertemuan->tanggal->translatedFormat('d M Y') }}</td>
+                            <td class="px-3 sm:px-6 py-4 font-medium text-stone-900">{{ $kehadiran->pertemuan->topik_firman }}</td>
+                            <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $kehadiran->pertemuan->komsel->nama_komsel }}</td>
+                            <td class="px-3 sm:px-6 py-4"><x-status-badge :value="$kehadiran->status_kehadiran" /></td>
+                            <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $kehadiran->waktu_kehadiran?->translatedFormat('d M Y H:i') ?? '-' }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-10 text-center text-stone-500">Belum ada data kehadiran.</td>
+                            <td colspan="6" class="px-4 sm:px-6 py-10 text-center text-stone-500">Belum ada data kehadiran.</td>
                         </tr>
                     @endforelse
                 </tbody>

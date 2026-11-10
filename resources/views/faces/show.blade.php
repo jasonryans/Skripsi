@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-        <section class="panel p-6">
+        <section class="panel p-4 sm:p-6">
             <h2 class="text-lg font-semibold text-stone-900">Tambah Sampel Wajah</h2>
             <form action="{{ route($routeBase.'.faces.store') }}" method="POST" enctype="multipart/form-data" class="mt-6 space-y-5">
                 @csrf
@@ -59,7 +59,7 @@
                         </div>
                     </div>
                 @empty
-                    <p class="px-6 py-6 text-sm text-stone-500">Belum ada sampel wajah tersimpan.</p>
+                    <p class="px-4 sm:px-6 py-6 text-sm text-stone-500">Belum ada sampel wajah tersimpan.</p>
                 @endforelse
             </div>
         </section>

@@ -5,7 +5,7 @@
 @section('page_subtitle', 'Review wajah tamu yang terdeteksi pada pertemuan ini untuk tindak lanjut manual.')
 
 @section('content')
-    <section class="panel p-6">
+    <section class="panel p-4 sm:p-6">
         <div class="flex items-center justify-between gap-4">
             <div>
                 <h2 class="text-lg font-semibold text-stone-900">{{ $pertemuan->topik_firman }}</h2>

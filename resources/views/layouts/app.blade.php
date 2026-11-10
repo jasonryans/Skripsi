@@ -44,7 +44,10 @@
                 <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 lg:flex-row lg:items-center lg:justify-between">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--color-brand-500)]">Absensi Komsel</p>
-                        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-stone-900">@yield('page_heading', 'Sistem Manajemen dan Absensi Komunitas Sel')</h1>
+                        <h1 class="mt-1 text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">@yield('page_heading', 'Sistem Manajemen dan Absensi Komunitas Sel')</h1>
+                        @hasSection('page_subtitle')
+                            <p class="mt-1 max-w-3xl text-sm text-stone-500">@yield('page_subtitle')</p>
+                        @endif
                     </div>
 
                     @auth
@@ -64,15 +67,30 @@
             </header>
 
             @auth
-                <nav class="mx-auto flex max-w-7xl flex-wrap gap-2 px-4 py-4 print:hidden">
-                    @foreach ($navItems as $item)
-                        <a
-                            href="{{ $item['route'] }}"
-                            class="{{ $item['active'] ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 hover:bg-stone-50' }} rounded-full border border-stone-200 px-4 py-2 text-sm font-medium transition"
-                        >
-                            {{ $item['label'] }}
-                        </a>
-                    @endforeach
+                <nav class="mx-auto max-w-7xl px-4 py-4 print:hidden">
+                    <button
+                        type="button"
+                        id="nav-toggle"
+                        class="btn-secondary w-full justify-between lg:hidden"
+                        aria-controls="nav-menu"
+                        aria-expanded="false"
+                    >
+                        <span>Menu</span>
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M4 7h16M4 12h16M4 17h16" />
+                        </svg>
+                    </button>
+
+                    <div id="nav-menu" class="mt-2 hidden flex-col gap-2 lg:mt-0 lg:flex lg:flex-row lg:flex-wrap">
+                        @foreach ($navItems as $item)
+                            <a
+                                href="{{ $item['route'] }}"
+                                class="{{ $item['active'] ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 hover:bg-stone-50' }} rounded-full border border-stone-200 px-4 py-2 text-sm font-medium transition"
+                            >
+                                {{ $item['label'] }}
+                            </a>
+                        @endforeach
+                    </div>
                 </nav>
             @endauth
 
@@ -82,6 +100,21 @@
         </div>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script>
+            (() => {
+                const toggle = document.getElementById('nav-toggle');
+                const menu = document.getElementById('nav-menu');
+
+                if (!toggle || !menu) {
+                    return;
+                }
+
+                toggle.addEventListener('click', () => {
+                    const open = menu.classList.toggle('hidden') === false;
+                    menu.classList.toggle('flex', open);
+                    toggle.setAttribute('aria-expanded', String(open));
+                });
+            })();
+
             document.addEventListener('submit', (event) => {
                 const form = event.target;
 

@@ -7,8 +7,8 @@
 @section('content')
     <div class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <div class="space-y-6">
-            <section class="panel p-6">
-                <div class="flex items-center justify-between gap-4">
+            <section class="panel p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h2 class="text-lg font-semibold text-stone-900">Absensi via Kamera</h2>
                     </div>
@@ -30,7 +30,7 @@
                 </div>
             </section>
 
-            <section class="panel p-6">
+            <section class="panel p-4 sm:p-6">
                 <h2 class="text-lg font-semibold text-stone-900">Absensi via Upload Foto</h2>
                 <form id="upload-form" class="mt-5 space-y-4">
                     @csrf
@@ -42,8 +42,8 @@
                 </form>
             </section>
 
-            <section class="panel p-6">
-                <div class="flex items-center justify-between gap-4">
+            <section class="panel p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h2 class="text-lg font-semibold text-stone-900">Hasil Recognition</h2>
                     </div>
@@ -59,8 +59,8 @@
             </section>
         </div>
 
-        <section class="panel p-6">
-            <div class="flex items-center justify-between">
+        <section class="panel p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-lg font-semibold text-stone-900">Input Absensi Manual</h2>
                 </div>

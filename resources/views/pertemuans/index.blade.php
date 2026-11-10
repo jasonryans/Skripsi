@@ -6,7 +6,7 @@
 
 @section('content')
 @php($showKomselFilter = $routeBase === 'admin' || $komsels->count() > 1)
-<section class="panel p-6">
+<section class="panel p-4 sm:p-6">
     <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <form action="{{ route($routeBase.'.pertemuans.index') }}" method="GET" class="grid flex-1 gap-4 md:grid-cols-4">
             @if ($showKomselFilter)
@@ -49,27 +49,27 @@
         <table class="min-w-full text-sm">
             <thead class="bg-stone-50 text-left text-stone-500">
                 <tr>
-                    <th class="px-6 py-3 font-semibold">No</th>
-                    <th class="px-6 py-3 font-semibold">Topik Firman</th>
-                    <th class="px-6 py-3 font-semibold">Komsel</th>
-                    <th class="px-6 py-3 font-semibold">Tanggal</th>
-                    <th class="px-6 py-3 font-semibold">Waktu</th>
-                    <th class="px-6 py-3 font-semibold">Hadir / Peserta</th>
-                    <th class="px-6 py-3 font-semibold">Persentase</th>
-                    <th class="px-6 py-3 font-semibold">Aksi</th>
+                    <th class="px-3 sm:px-6 py-3 font-semibold">No</th>
+                    <th class="px-3 sm:px-6 py-3 font-semibold">Topik Firman</th>
+                    <th class="px-3 sm:px-6 py-3 font-semibold">Komsel</th>
+                    <th class="px-3 sm:px-6 py-3 font-semibold">Tanggal</th>
+                    <th class="px-3 sm:px-6 py-3 font-semibold">Waktu</th>
+                    <th class="px-3 sm:px-6 py-3 font-semibold">Hadir / Peserta</th>
+                    <th class="px-3 sm:px-6 py-3 font-semibold">Persentase</th>
+                    <th class="px-3 sm:px-6 py-3 font-semibold">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-stone-100">
                 @forelse ($pertemuans as $pertemuan)
                 <tr>
-                    <td class="px-6 py-4 text-stone-500">{{ $pertemuans->firstItem() + $loop->index }}</td>
-                    <td class="px-6 py-4 font-medium text-stone-900">{{ $pertemuan->topik_firman }}</td>
-                    <td class="px-6 py-4 text-stone-600">{{ $pertemuan->komsel->nama_komsel }}</td>
-                    <td class="px-6 py-4 text-stone-600">{{ $pertemuan->tanggal->translatedFormat('d M Y') }}</td>
-                    <td class="px-6 py-4 text-stone-600">{{ \Illuminate\Support\Carbon::parse($pertemuan->waktu_mulai)->format('H:i') }} - {{ \Illuminate\Support\Carbon::parse($pertemuan->waktu_selesai)->format('H:i') }}</td>
-                    <td class="px-6 py-4 text-stone-600">{{ $pertemuan->total_hadir }} / {{ $pertemuan->total_peserta }}</td>
-                    <td class="px-6 py-4 text-stone-600">{{ number_format($pertemuan->persentase_kehadiran, 1) }}%</td>
-                    <td class="px-6 py-4">
+                    <td class="px-3 sm:px-6 py-4 text-stone-500">{{ $pertemuans->firstItem() + $loop->index }}</td>
+                    <td class="px-3 sm:px-6 py-4 font-medium text-stone-900">{{ $pertemuan->topik_firman }}</td>
+                    <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $pertemuan->komsel->nama_komsel }}</td>
+                    <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $pertemuan->tanggal->translatedFormat('d M Y') }}</td>
+                    <td class="px-3 sm:px-6 py-4 text-stone-600">{{ \Illuminate\Support\Carbon::parse($pertemuan->waktu_mulai)->format('H:i') }} - {{ \Illuminate\Support\Carbon::parse($pertemuan->waktu_selesai)->format('H:i') }}</td>
+                    <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $pertemuan->total_hadir }} / {{ $pertemuan->total_peserta }}</td>
+                    <td class="px-3 sm:px-6 py-4 text-stone-600">{{ number_format($pertemuan->persentase_kehadiran, 1) }}%</td>
+                    <td class="px-3 sm:px-6 py-4">
                         <div class="flex flex-wrap gap-2">
                             <a href="{{ route($routeBase.'.pertemuans.show', $pertemuan) }}" class="btn-secondary px-3 py-2 text-xs">Detail</a>
                             <a href="{{ route($routeBase.'.pertemuans.edit', $pertemuan) }}" class="btn-secondary px-3 py-2 text-xs">Edit</a>
@@ -85,7 +85,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="px-6 py-10 text-center text-stone-500">Belum ada data pertemuan.</td>
+                    <td colspan="8" class="px-4 sm:px-6 py-10 text-center text-stone-500">Belum ada data pertemuan.</td>
                 </tr>
                 @endforelse
             </tbody>

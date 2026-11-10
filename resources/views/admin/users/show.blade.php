@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-        <section class="panel p-6">
+        <section class="panel p-4 sm:p-6">
             <div class="flex items-center gap-4">
                 <div class="flex h-16 w-16 items-center justify-center rounded-full bg-stone-200 text-xl font-semibold text-stone-700">
                     {{ strtoupper(substr($user->nama, 0, 1)) }}
@@ -43,7 +43,7 @@
         </section>
 
         <div class="space-y-6">
-            <section class="panel p-6">
+            <section class="panel p-4 sm:p-6">
                 <h2 class="text-lg font-semibold text-stone-900">Komsel Terkait</h2>
                 <div class="mt-4 flex flex-wrap gap-2">
                     @forelse ($user->komsels as $komsel)
@@ -70,7 +70,7 @@
                             </div>
                         </div>
                     @empty
-                        <p class="px-6 py-6 text-sm text-stone-500">Belum ada riwayat kehadiran.</p>
+                        <p class="px-4 sm:px-6 py-6 text-sm text-stone-500">Belum ada riwayat kehadiran.</p>
                     @endforelse
                 </div>
             </section>

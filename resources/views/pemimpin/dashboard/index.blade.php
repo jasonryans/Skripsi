@@ -8,7 +8,7 @@
 $baseRole = auth()->user()->role;
 @endphp
 
-<section class="panel p-5 lg:p-6">
+<section class="panel p-4 sm:p-5 lg:p-6">
     <div class="flex flex-col gap-4 border-b border-stone-200 pb-5 lg:flex-row lg:items-start lg:justify-between">
         <div>
             <h2 class="text-2xl font-semibold tracking-tight text-stone-900">Ringkasan kehadiran komsel Anda</h2>
@@ -39,7 +39,7 @@ $baseRole = auth()->user()->role;
 </section>
 
 <div class="mt-6 grid gap-6 xl:grid-cols-[1.35fr_0.95fr]">
-    <section class="panel p-5 lg:p-6">
+    <section class="panel p-4 sm:p-5 lg:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran Komsel</h2>

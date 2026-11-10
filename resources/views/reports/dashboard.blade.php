@@ -5,7 +5,7 @@
 @section('page_subtitle', 'Evaluasi kehadiran tiap komsel berdasarkan periode yang dipilih.')
 
 @section('content')
-    <section class="panel p-6 print:hidden">
+    <section class="panel p-4 sm:p-6 print:hidden">
         <form action="{{ route($routeBase.'.reports.dashboard') }}" method="GET" class="grid gap-4 md:grid-cols-3">
             <div>
                 <label class="label" for="tanggal_mulai">Tanggal Mulai</label>
@@ -49,38 +49,38 @@
             <table class="min-w-full text-sm">
                 <thead class="bg-stone-50 text-left text-stone-500">
                     <tr>
-                        <th class="px-6 py-3 font-semibold">Komsel</th>
-                        <th class="px-6 py-3 font-semibold">Jumlah Pertemuan</th>
-                        <th class="px-6 py-3 font-semibold">Pertemuan Terakhir</th>
-                        <th class="px-6 py-3 font-semibold">Rata-rata Kehadiran</th>
-                        <th class="px-6 py-3"><span class="sr-only">Aksi</span></th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Komsel</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Jumlah Pertemuan</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Pertemuan Terakhir</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Rata-rata Kehadiran</th>
+                        <th class="px-3 sm:px-6 py-3"><span class="sr-only">Aksi</span></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @forelse ($komselEvaluasi as $komsel)
                         <tr class="transition hover:bg-stone-50">
-                            <td class="px-6 py-4 font-medium text-stone-900">
+                            <td class="px-3 sm:px-6 py-4 font-medium text-stone-900">
                                 <a href="{{ route($routeBase.'.reports.komsel', $komsel) }}" class="hover:underline">{{ $komsel->nama_komsel }}</a>
                             </td>
-                            <td class="px-6 py-4 text-stone-600">
+                            <td class="px-3 sm:px-6 py-4 text-stone-600">
                                 {{ $komsel->pertemuans_count }}
                                 @if ($komsel->pertemuans_count === 0)
                                     <span class="ml-2 inline-flex rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-800">Belum ada</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 text-stone-600">
+                            <td class="px-3 sm:px-6 py-4 text-stone-600">
                                 {{ $komsel->pertemuans_max_tanggal ? \Illuminate\Support\Carbon::parse($komsel->pertemuans_max_tanggal)->translatedFormat('d M Y') : '-' }}
                             </td>
-                            <td class="px-6 py-4 text-stone-600">
+                            <td class="px-3 sm:px-6 py-4 text-stone-600">
                                 {{ $komsel->pertemuans_count > 0 ? number_format((float) $komsel->pertemuans_avg_persentase_kehadiran, 1).'%' : '-' }}
                             </td>
-                            <td class="px-6 py-4 text-right">
+                            <td class="px-3 sm:px-6 py-4 text-right">
                                 <a href="{{ route($routeBase.'.reports.komsel', $komsel) }}" class="btn-secondary whitespace-nowrap">Lihat detail →</a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-6 text-center text-stone-500">Belum ada komsel aktif.</td>
+                            <td colspan="5" class="px-4 sm:px-6 py-6 text-center text-stone-500">Belum ada komsel aktif.</td>
                         </tr>
                     @endforelse
                 </tbody>

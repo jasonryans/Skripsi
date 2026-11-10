@@ -29,7 +29,7 @@
                 </div>
             </div>
             @empty
-            <p class="px-6 py-6 text-sm text-stone-500">Belum ada riwayat kehadiran.</p>
+            <p class="px-4 sm:px-6 py-6 text-sm text-stone-500">Belum ada riwayat kehadiran.</p>
             @endforelse
         </div>
     </section>
@@ -45,7 +45,7 @@
                 <p class="mt-1 text-sm text-stone-500">{{ $pertemuan->komsel->nama_komsel }} • {{ $pertemuan->tanggal->translatedFormat('l, d M Y') }} • {{ \Illuminate\Support\Carbon::parse($pertemuan->waktu_mulai)->format('H:i') }}</p>
             </div>
             @empty
-            <p class="px-6 py-6 text-sm text-stone-500">Belum ada jadwal pertemuan berikutnya.</p>
+            <p class="px-4 sm:px-6 py-6 text-sm text-stone-500">Belum ada jadwal pertemuan berikutnya.</p>
             @endforelse
         </div>
     </section>

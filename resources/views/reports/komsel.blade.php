@@ -14,7 +14,7 @@
         ];
     @endphp
 
-    <section class="panel p-6">
+    <section class="panel p-4 sm:p-6">
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
                 <h2 class="text-xl font-semibold text-stone-900">{{ $komsel->nama_komsel }}</h2>
@@ -42,7 +42,7 @@
             <table class="min-w-full text-sm">
                 <thead class="bg-stone-50 text-left text-stone-500">
                     <tr>
-                        <th class="px-6 py-3 font-semibold">Nama</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Nama</th>
                         @foreach ($pertemuans as $pertemuan)
                             <th class="px-3 py-3 text-center font-semibold whitespace-nowrap">
                                 <a href="{{ route($routeBase.'.reports.pertemuan', $pertemuan) }}" title="{{ $pertemuan->topik_firman }}" class="hover:underline">
@@ -50,15 +50,15 @@
                                 </a>
                             </th>
                         @endforeach
-                        <th class="px-6 py-3 font-semibold whitespace-nowrap">Hadir / Total</th>
-                        <th class="px-6 py-3 font-semibold">Persentase</th>
-                        <th class="px-6 py-3 font-semibold">Keterangan</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold whitespace-nowrap">Hadir / Total</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Persentase</th>
+                        <th class="px-3 sm:px-6 py-3 font-semibold">Keterangan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @forelse ($jemaats as $row)
                         <tr>
-                            <td class="px-6 py-4 font-medium text-stone-900 whitespace-nowrap">
+                            <td class="px-3 sm:px-6 py-4 font-medium text-stone-900 whitespace-nowrap">
                                 <a href="{{ route($routeBase.'.reports.jemaat', $row['user']) }}" class="hover:underline">{{ $row['user']->nama }}</a>
                                 @if ($row['user']->role !== 'jemaat')
                                     <span class="ml-2"><x-status-badge :value="$row['user']->role" /></span>
@@ -74,15 +74,15 @@
                                     @endif
                                 </td>
                             @endforeach
-                            <td class="px-6 py-4 text-stone-600">{{ $row['summary']['hadir'] }} / {{ $row['summary']['total'] }}</td>
-                            <td class="px-6 py-4 text-stone-600">{{ $row['summary']['persentase'] }}%</td>
-                            <td class="px-6 py-4">
+                            <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $row['summary']['hadir'] }} / {{ $row['summary']['total'] }}</td>
+                            <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $row['summary']['persentase'] }}%</td>
+                            <td class="px-3 sm:px-6 py-4">
                                 <x-status-badge :value="$row['summary']['eligible'] ? 'Aktif' : 'Kurang Aktif'" />
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $pertemuans->count() + 4 }}" class="px-6 py-10 text-center text-stone-500">Komsel ini belum memiliki anggota jemaat.</td>
+                            <td colspan="{{ $pertemuans->count() + 4 }}" class="px-4 sm:px-6 py-10 text-center text-stone-500">Komsel ini belum memiliki anggota jemaat.</td>
                         </tr>
                     @endforelse
                 </tbody>

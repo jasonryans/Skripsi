@@ -20,7 +20,7 @@
     </div>
 
     <div class="mt-6">
-        <section class="panel p-6">
+        <section class="panel p-4 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran 4 Bulan Terakhir</h2>
@@ -61,7 +61,7 @@
                         </span>
                     </a>
                 @empty
-                    <p class="px-6 py-6 text-sm text-stone-500">Belum ada komsel aktif.</p>
+                    <p class="px-4 sm:px-6 py-6 text-sm text-stone-500">Belum ada komsel aktif.</p>
                 @endforelse
             </div>
         </section>
@@ -90,7 +90,7 @@
                         </div>
                     </a>
                 @empty
-                    <p class="px-6 py-6 text-sm text-stone-500">Belum ada pertemuan tercatat.</p>
+                    <p class="px-4 sm:px-6 py-6 text-sm text-stone-500">Belum ada pertemuan tercatat.</p>
                 @endforelse
             </div>
         </section>

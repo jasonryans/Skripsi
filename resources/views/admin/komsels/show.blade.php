@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-        <section class="panel p-6">
+        <section class="panel p-4 sm:p-6">
             <h2 class="text-xl font-semibold text-stone-900">{{ $komsel->nama_komsel }}</h2>
             <div class="mt-5 space-y-4 text-sm text-stone-700">
                 <div class="flex items-center justify-between">
@@ -38,7 +38,7 @@
         </section>
 
         <div class="space-y-6">
-            <section class="panel p-6">
+            <section class="panel p-4 sm:p-6">
                 <div class="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                     <div>
                         <h2 class="text-lg font-semibold text-stone-900">Tetapkan Pemimpin dan Sekretaris</h2>
@@ -68,7 +68,7 @@
                 @endif
             </section>
 
-            <section class="panel p-6">
+            <section class="panel p-4 sm:p-6">
                 <h2 class="text-lg font-semibold text-stone-900">Tambah Anggota Jemaat</h2>
                 <p class="mt-1 text-sm text-stone-500">Gunakan bagian ini untuk menambahkan jemaat aktif ke daftar peserta komsel.</p>
                 <form action="{{ route('admin.komsels.add-member', $komsel) }}" method="POST" class="mt-4 flex flex-col gap-4 md:flex-row">
@@ -118,7 +118,7 @@
                         </div>
                     </div>
                 @empty
-                    <p class="px-6 py-6 text-sm text-stone-500">Belum ada pemimpin atau sekretaris yang ditautkan ke komsel ini.</p>
+                    <p class="px-4 sm:px-6 py-6 text-sm text-stone-500">Belum ada pemimpin atau sekretaris yang ditautkan ke komsel ini.</p>
                 @endforelse
             </div>
         </section>
@@ -144,7 +144,7 @@
                         </div>
                     </div>
                 @empty
-                    <p class="px-6 py-6 text-sm text-stone-500">Belum ada jemaat pada komsel ini.</p>
+                    <p class="px-4 sm:px-6 py-6 text-sm text-stone-500">Belum ada jemaat pada komsel ini.</p>
                 @endforelse
             </div>
         </section>

@@ -5,7 +5,7 @@
 @section('page_subtitle', 'Siapkan topik, jadwal, dan peserta awal sebelum absensi dimulai.')
 
 @section('content')
-    <section class="panel p-6">
+    <section class="panel p-4 sm:p-6">
         <form action="{{ route($routeBase.'.pertemuans.store') }}" method="POST" class="space-y-6">
             @csrf
             @include('pertemuans._form')

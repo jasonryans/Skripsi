@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
-        <section class="panel p-6">
+        <section class="panel p-4 sm:p-6">
             <div class="flex flex-wrap items-center gap-2">
                 <x-status-badge :value="$pertemuan->komsel->nama_komsel" />
                 <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">{{ $pertemuan->tanggal->translatedFormat('d M Y') }}</span>
@@ -56,23 +56,23 @@
                     <table class="min-w-full text-sm">
                         <thead class="bg-stone-50 text-left text-stone-500">
                             <tr>
-                                <th class="px-6 py-3 font-semibold">Nama</th>
-                                <th class="px-6 py-3 font-semibold">Status</th>
-                                <th class="px-6 py-3 font-semibold">Waktu Hadir</th>
-                                <th class="px-6 py-3 font-semibold">Confidence</th>
+                                <th class="px-3 sm:px-6 py-3 font-semibold">Nama</th>
+                                <th class="px-3 sm:px-6 py-3 font-semibold">Status</th>
+                                <th class="px-3 sm:px-6 py-3 font-semibold">Waktu Hadir</th>
+                                <th class="px-3 sm:px-6 py-3 font-semibold">Confidence</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-stone-100">
                             @forelse ($pertemuan->kehadirans as $kehadiran)
                                 <tr>
-                                    <td class="px-6 py-4 font-medium text-stone-900">{{ $kehadiran->jemaat->nama }}</td>
-                                    <td class="px-6 py-4"><x-status-badge :value="$kehadiran->status_kehadiran" /></td>
-                                    <td class="px-6 py-4 text-stone-600">{{ $kehadiran->waktu_kehadiran?->translatedFormat('d M Y H:i') ?? '-' }}</td>
-                                    <td class="px-6 py-4 text-stone-600">{{ $kehadiran->confidence_score ? number_format($kehadiran->confidence_score, 2) : '-' }}</td>
+                                    <td class="px-3 sm:px-6 py-4 font-medium text-stone-900">{{ $kehadiran->jemaat->nama }}</td>
+                                    <td class="px-3 sm:px-6 py-4"><x-status-badge :value="$kehadiran->status_kehadiran" /></td>
+                                    <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $kehadiran->waktu_kehadiran?->translatedFormat('d M Y H:i') ?? '-' }}</td>
+                                    <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $kehadiran->confidence_score ? number_format($kehadiran->confidence_score, 2) : '-' }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-6 py-6 text-center text-stone-500">Belum ada data kehadiran.</td>
+                                    <td colspan="4" class="px-4 sm:px-6 py-6 text-center text-stone-500">Belum ada data kehadiran.</td>
                                 </tr>
                             @endforelse
                         </tbody>
