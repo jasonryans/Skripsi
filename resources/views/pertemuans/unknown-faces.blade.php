@@ -17,14 +17,22 @@
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             @forelse ($pertemuan->unknownFaces as $unknownFace)
                 <div class="rounded-[26px] border border-stone-200 bg-stone-50 p-5">
-                    <p class="text-sm font-semibold text-stone-900">Tamu {{ $loop->iteration }}</p>
-                    <p class="mt-3 break-all text-xs text-stone-500">{{ $unknownFace->image_path }}</p>
+                    <img src="{{ $unknownFace->image_url }}" alt="Foto Tamu {{ $loop->iteration }}" loading="lazy" class="aspect-square w-full rounded-2xl border border-stone-200 bg-stone-100 object-cover">
+                    <p class="mt-4 text-sm font-semibold text-stone-900">Tamu {{ $loop->iteration }}</p>
+                    <!-- <p class="mt-3 break-all text-xs text-stone-500">{{ $unknownFace->image_path }}</p> -->
                     <p class="mt-3 text-sm text-stone-600">Top similarity score: {{ $unknownFace->top_similarity_score ? number_format($unknownFace->top_similarity_score, 2) : '-' }}</p>
-                    <div class="mt-4 flex flex-wrap gap-2 text-xs">
-                        <span class="rounded-full bg-stone-200 px-3 py-1 text-stone-700">Abaikan</span>
-                        <span class="rounded-full bg-stone-200 px-3 py-1 text-stone-700">Daftarkan Baru</span>
-                        <span class="rounded-full bg-stone-200 px-3 py-1 text-stone-700">Cocokkan Manual</span>
-                    </div>
+                    @if ($unknownFace->registeredUser)
+                        <p class="mt-4 text-sm font-semibold text-emerald-700">Sudah didaftarkan sebagai {{ $unknownFace->registeredUser->nama }}</p>
+                    @else
+                        @can('register-face')
+                            <form method="POST" action="{{ route('admin.unknown-faces.register', $unknownFace) }}" class="mt-4 space-y-3">
+                                @csrf
+                                <input type="text" name="nama" value="{{ old('nama') }}" placeholder="Nama lengkap" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
+                                <input type="text" name="phone_number" value="{{ old('phone_number') }}" placeholder="No. telepon (opsional)" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
+                                <button type="submit" class="btn-primary w-full">Daftarkan sebagai Jemaat</button>
+                            </form>
+                        @endcan
+                    @endif
                 </div>
             @empty
                 <div class="rounded-[26px] border border-dashed border-stone-300 bg-white p-8 text-sm text-stone-500">

@@ -83,7 +83,7 @@
             <section class="panel overflow-hidden">
                 <div class="flex items-center justify-between border-b border-stone-200 px-6 py-4">
                     <h2 class="text-lg font-semibold text-stone-900">Wajah Tidak Dikenali</h2>
-                    @can('take-attendance')
+                    @can('manage-pertemuan')
                         <a href="{{ route($routeBase.'.pertemuans.unknown-faces', $pertemuan) }}" class="text-sm font-semibold text-[var(--color-accent-700)]">Kelola tamu</a>
                     @endcan
                 </div>
@@ -91,7 +91,7 @@
                     @forelse ($pertemuan->unknownFaces->take(4) as $unknownFace)
                         <div class="rounded-3xl border border-stone-200 p-4">
                             <p class="text-sm font-semibold text-stone-900">Tamu {{ $loop->iteration }}</p>
-                            <p class="mt-2 break-all text-xs text-stone-500">{{ $unknownFace->image_path }}</p>
+                            <!-- <p class="mt-2 break-all text-xs text-stone-500">{{ $unknownFace->image_path }}</p> -->
                             <p class="mt-2 text-sm text-stone-600">Skor tertinggi: {{ $unknownFace->top_similarity_score ? number_format($unknownFace->top_similarity_score, 2) : '-' }}</p>
                         </div>
                     @empty

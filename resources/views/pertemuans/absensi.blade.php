@@ -2,7 +2,6 @@
 
 @section('title', 'Absensi Pertemuan')
 @section('page_heading', 'Absensi Wajah Pertemuan')
-@section('page_subtitle', 'Gunakan kamera, upload foto grup, atau input manual jika backend Python belum dinyalakan.')
 
 @section('content')
     <div class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
