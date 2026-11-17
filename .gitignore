@@ -48,3 +48,11 @@ target/
 # Markdown documentation is kept outside repository history
 /plans
 *.md
+
+# Local test artifacts and stray vendor packages (not required by composer.json)
+/vendor/pestphp/pest/.temp/
+/vendor/aws/
+/vendor/mtdowling/
+/vendor/league/flysystem-aws-s3-v3/
+/vendor/symfony/filesystem/
+/vendor/bin/jp.php

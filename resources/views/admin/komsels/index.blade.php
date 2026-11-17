@@ -2,7 +2,6 @@
 
 @section('title', 'Manajemen Komsel')
 @section('page_heading', 'Manajemen Komunitas Sel')
-@section('page_subtitle', 'Atur komsel, wilayah pelayanan, status aktif, dan anggota jemaat.')
 
 @section('content')
     <section class="panel p-4 sm:p-6">
@@ -34,7 +33,7 @@
     <section class="panel mt-6 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
-                <thead class="bg-stone-50 text-left text-stone-500">
+                <thead class="border-b border-line-strong bg-paper text-left text-stone-700">
                     <tr>
                         <th class="px-3 sm:px-6 py-3 font-semibold">No</th>
                         <th class="px-3 sm:px-6 py-3 font-semibold">Nama Komsel</th>
@@ -44,12 +43,12 @@
                         <th class="px-3 sm:px-6 py-3 font-semibold">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-stone-100">
+                <tbody class="divide-y divide-line">
                     @forelse ($komsels as $komsel)
                         <tr>
                             <td class="px-3 sm:px-6 py-4 text-stone-500">{{ $komsels->firstItem() + $loop->index }}</td>
                             <td class="px-3 sm:px-6 py-4 font-medium text-stone-900">
-                                <a href="{{ route('admin.komsels.show', $komsel) }}" class="hover:text-[var(--color-accent-700)]">{{ $komsel->nama_komsel }}</a>
+                                <a href="{{ route('admin.komsels.show', $komsel) }}" class="hover:text-[var(--color-brand-700)]">{{ $komsel->nama_komsel }}</a>
                             </td>
                             <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $komsel->wilayah }}</td>
                             <td class="px-3 sm:px-6 py-4"><x-status-badge :value="$komsel->status" /></td>
@@ -74,7 +73,7 @@
             </table>
         </div>
 
-        <div class="border-t border-stone-200 px-6 py-4">
+        <div class="border-t border-line px-6 py-4">
             {{ $komsels->links() }}
         </div>
     </section>

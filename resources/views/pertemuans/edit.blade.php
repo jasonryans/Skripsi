@@ -2,7 +2,6 @@
 
 @section('title', 'Edit Pertemuan')
 @section('page_heading', 'Edit Pertemuan')
-@section('page_subtitle', 'Ubah detail pertemuan dan sinkronkan peserta sesuai komsel terpilih.')
 
 @section('content')
     <section class="panel p-4 sm:p-6">

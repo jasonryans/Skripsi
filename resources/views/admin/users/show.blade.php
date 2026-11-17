@@ -2,7 +2,6 @@
 
 @section('title', 'Detail Pengguna')
 @section('page_heading', 'Detail Pengguna')
-@section('page_subtitle', 'Ringkasan profil, komsel terkait, wajah terdaftar, dan riwayat kehadiran.')
 
 @section('content')
     <div class="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
@@ -47,7 +46,7 @@
                 <h2 class="text-lg font-semibold text-stone-900">Komsel Terkait</h2>
                 <div class="mt-4 flex flex-wrap gap-2">
                     @forelse ($user->komsels as $komsel)
-                        <span class="rounded-full bg-stone-100 px-3 py-2 text-sm text-stone-700">{{ $komsel->nama_komsel }}</span>
+                        <span class="rounded bg-stone-100 px-3 py-2 text-sm text-stone-700">{{ $komsel->nama_komsel }}</span>
                     @empty
                         <p class="text-sm text-stone-500">Belum terhubung ke komsel.</p>
                     @endforelse
@@ -55,10 +54,10 @@
             </section>
 
             <section class="panel overflow-hidden">
-                <div class="border-b border-stone-200 px-6 py-4">
+                <div class="border-b border-line px-6 py-4">
                     <h2 class="text-lg font-semibold text-stone-900">Riwayat Kehadiran Terbaru</h2>
                 </div>
-                <div class="divide-y divide-stone-100">
+                <div class="divide-y divide-line">
                     @forelse ($user->kehadirans->sortByDesc('created_at')->take(8) as $kehadiran)
                         <div class="px-6 py-4">
                             <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

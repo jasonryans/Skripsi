@@ -2,7 +2,6 @@
 
 @section('title', 'Evaluasi Komsel')
 @section('page_heading', 'Evaluasi Komsel 16 Pertemuan Terakhir')
-@section('page_subtitle', 'Tanggal pertemuan komsel dan kehadiran tiap jemaat dalam satu tampilan.')
 
 @section('content')
     @php
@@ -34,13 +33,13 @@
     </section>
 
     <section class="panel mt-6 overflow-hidden">
-        <div class="border-b border-stone-200 px-6 py-4">
+        <div class="border-b border-line px-6 py-4">
             <h2 class="text-lg font-semibold text-stone-900">Matriks Kehadiran</h2>
             <p class="mt-1 text-sm text-stone-500">H = Hadir, I = Izin, S = Sakit, A = Alpha, – = belum ada data.</p>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
-                <thead class="bg-stone-50 text-left text-stone-500">
+                <thead class="border-b border-line-strong bg-paper text-left text-stone-700">
                     <tr>
                         <th class="px-3 sm:px-6 py-3 font-semibold">Nama</th>
                         @foreach ($pertemuans as $pertemuan)
@@ -55,7 +54,7 @@
                         <th class="px-3 sm:px-6 py-3 font-semibold">Keterangan</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-stone-100">
+                <tbody class="divide-y divide-line">
                     @forelse ($jemaats as $row)
                         <tr>
                             <td class="px-3 sm:px-6 py-4 font-medium text-stone-900 whitespace-nowrap">

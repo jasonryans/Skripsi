@@ -2,7 +2,6 @@
 
 @section('title', 'Wajah Tamu')
 @section('page_heading', 'Wajah Tidak Dikenali')
-@section('page_subtitle', 'Review wajah tamu yang terdeteksi pada pertemuan ini untuk tindak lanjut manual.')
 
 @section('content')
     <section class="panel p-4 sm:p-6">
@@ -16,18 +15,18 @@
 
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             @forelse ($pertemuan->unknownFaces as $unknownFace)
-                <div class="rounded-[26px] border border-stone-200 bg-stone-50 p-5">
+                <div class="rounded-md border border-line bg-stone-50 p-5">
                     <p class="text-sm font-semibold text-stone-900">Tamu {{ $loop->iteration }}</p>
                     <p class="mt-3 break-all text-xs text-stone-500">{{ $unknownFace->image_path }}</p>
                     <p class="mt-3 text-sm text-stone-600">Top similarity score: {{ $unknownFace->top_similarity_score ? number_format($unknownFace->top_similarity_score, 2) : '-' }}</p>
                     <div class="mt-4 flex flex-wrap gap-2 text-xs">
-                        <span class="rounded-full bg-stone-200 px-3 py-1 text-stone-700">Abaikan</span>
-                        <span class="rounded-full bg-stone-200 px-3 py-1 text-stone-700">Daftarkan Baru</span>
-                        <span class="rounded-full bg-stone-200 px-3 py-1 text-stone-700">Cocokkan Manual</span>
+                        <span class="rounded bg-stone-200 px-2 py-0.5 text-stone-700">Abaikan</span>
+                        <span class="rounded bg-stone-200 px-2 py-0.5 text-stone-700">Daftarkan Baru</span>
+                        <span class="rounded bg-stone-200 px-2 py-0.5 text-stone-700">Cocokkan Manual</span>
                     </div>
                 </div>
             @empty
-                <div class="rounded-[26px] border border-dashed border-stone-300 bg-white p-8 text-sm text-stone-500">
+                <div class="rounded-md border border-dashed border-stone-300 bg-white p-8 text-sm text-stone-500">
                     Belum ada wajah tamu yang tersimpan pada pertemuan ini.
                 </div>
             @endforelse

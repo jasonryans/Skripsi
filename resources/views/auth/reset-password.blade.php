@@ -3,13 +3,11 @@
 @section('title', 'Reset Password | Komsel Care')
 
 @section('content')
-    <section class="panel w-full max-w-[460px] p-8 sm:p-10">
+    <section class="panel w-full max-w-md p-6 sm:p-8">
         <div class="mx-auto w-full max-w-sm">
-            <div class="inline-flex rounded-full border border-white/70 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-brand-500)] shadow-sm shadow-stone-200/50">
-                Komsel Care
-            </div>
+            <p class="text-base font-semibold text-stone-900">Komsel Care</p>
 
-            <h1 class="mt-6 text-3xl font-semibold tracking-tight text-stone-900">Atur password baru</h1>
+            <h1 class="mt-4 text-2xl font-semibold text-stone-900">Atur password baru</h1>
             <p class="mt-3 text-sm leading-6 text-stone-600">
                 Masukkan password baru untuk akun Anda, lalu login kembali seperti biasa.
             </p>
@@ -39,7 +37,7 @@
                     <input id="password_confirmation" name="password_confirmation" type="password" class="input" placeholder="Ulangi password baru" required>
                 </div>
 
-                <button type="submit" class="btn-primary w-full justify-center py-3">Simpan password baru</button>
+                <button type="submit" class="btn-primary w-full justify-center">Simpan password baru</button>
             </form>
         </div>
     </section>

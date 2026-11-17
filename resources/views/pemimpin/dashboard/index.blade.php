@@ -8,14 +8,7 @@
 $baseRole = auth()->user()->role;
 @endphp
 
-<section class="panel p-4 sm:p-5 lg:p-6">
-    <div class="flex flex-col gap-4 border-b border-stone-200 pb-5 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-            <h2 class="text-2xl font-semibold tracking-tight text-stone-900">Ringkasan kehadiran komsel Anda</h2>
-        </div>
-    </div>
-
-    <div class="mt-5 grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <article class="dashboard-stat-card">
             <p class="dashboard-stat-label">Jumlah Anggota</p>
             <p class="dashboard-stat-value">{{ $stats['jumlah_anggota'] }}</p>
@@ -36,7 +29,6 @@ $baseRole = auth()->user()->role;
             <p class="dashboard-stat-value">{{ $stats['rata_kehadiran'] }}%</p>
         </article>
     </div>
-</section>
 
 <div class="mt-6 grid gap-6 xl:grid-cols-[1.35fr_0.95fr]">
     <section class="panel p-4 sm:p-5 lg:p-6">
@@ -44,7 +36,7 @@ $baseRole = auth()->user()->role;
             <div>
                 <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran Komsel</h2>
             </div>
-            <a href="{{ route($baseRole.'.reports.dashboard') }}" class="btn-secondary">Lihat laporan lengkap →</a>
+            <a href="{{ route($baseRole.'.reports.dashboard') }}" class="btn-secondary">Lihat laporan lengkap</a>
         </div>
         <div class="mt-5 h-64 sm:h-72">
             <canvas id="leaderTrendChart" class="h-full w-full"></canvas>
@@ -52,26 +44,26 @@ $baseRole = auth()->user()->role;
     </section>
 
     <section class="panel overflow-hidden">
-        <div class="border-b border-stone-200 px-5 py-4">
+        <div class="border-b border-line px-5 py-4">
             <h2 class="text-lg font-semibold text-stone-900">Anggota Komsel</h2>
         </div>
 
         <div class="px-5 pt-4">
-            <div class="grid grid-cols-2 rounded-full bg-stone-100 p-1" data-dashboard-tabs>
-                <button type="button" class="dashboard-tab dashboard-tab-active" data-dashboard-tab-target="member-active">Aktif ({{ $activeMembers->count() }})</button>
-                <button type="button" class="dashboard-tab" data-dashboard-tab-target="member-inactive">Kurang Aktif ({{ $lowAttendanceMembers->count() }})</button>
+            <div class="grid grid-cols-2 border-b border-line" data-dashboard-tabs>
+                <button type="button" class="dashboard-tab dashboard-tab-active" data-dashboard-tab-target="member-inactive">Kurang Aktif ({{ $lowAttendanceMembers->count() }})</button>
+                <button type="button" class="dashboard-tab" data-dashboard-tab-target="member-active">Aktif ({{ $activeMembers->count() }})</button>
             </div>
         </div>
 
         <div class="px-5 pb-5 pt-4">
             @foreach ([
-            'member-active' => ['members' => $activeMembers, 'empty' => 'Belum ada anggota dengan kehadiran minimal 50%.'],
             'member-inactive' => ['members' => $lowAttendanceMembers, 'empty' => 'Tidak ada anggota dengan kehadiran di bawah 50%.'],
+            'member-active' => ['members' => $activeMembers, 'empty' => 'Belum ada anggota dengan kehadiran minimal 50%.'],
             ] as $panelId => $panel)
             <div id="{{ $panelId }}" class="{{ $loop->first ? '' : 'hidden' }}" data-dashboard-tab-panel>
-                <div class="dashboard-panel-scroll divide-y divide-stone-100">
+                <div class="dashboard-panel-scroll divide-y divide-line">
                     @forelse ($panel['members'] as $member)
-                    <a href="{{ route($baseRole.'.reports.jemaat', $member['user']) }}" class="block rounded-2xl px-4 py-4 transition hover:bg-stone-50">
+                    <a href="{{ route($baseRole.'.reports.jemaat', $member['user']) }}" class="block rounded-md px-4 py-4 transition hover:bg-[var(--color-brand-50)]">
                         <div class="flex items-center justify-between gap-4">
                             <div class="min-w-0">
                                 <p class="font-medium text-stone-900">
@@ -92,7 +84,7 @@ $baseRole = auth()->user()->role;
                                 </p>
                             </div>
                             @if ($member['summary']['total'] > 0)
-                            <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold {{ $member['summary']['eligible'] ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">{{ $member['summary']['persentase'] }}%</span>
+                            <span class="shrink-0 rounded px-2 py-0.5 text-xs font-semibold {{ $member['summary']['eligible'] ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800' }}">{{ $member['summary']['persentase'] }}%</span>
                             @endif
                         </div>
                     </a>
@@ -147,7 +139,7 @@ $baseRole = auth()->user()->role;
                     label: 'Rata-rata Kehadiran',
                     data: @json($trend['data']),
                     backgroundColor: '#8d6b2d',
-                    borderRadius: 12
+                    borderRadius: 2
                 }]
             },
             options: {
@@ -166,9 +158,17 @@ $baseRole = auth()->user()->role;
                     }
                 },
                 scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    },
                     y: {
                         beginAtZero: true,
-                        max: 100
+                        max: 100,
+                        grid: {
+                            color: '#e7e2d8'
+                        }
                     }
                 }
             }

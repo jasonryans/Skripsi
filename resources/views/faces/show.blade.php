@@ -13,11 +13,11 @@
                 <input type="hidden" name="jemaat_id" value="{{ $jemaat->id }}">
 
                 <div class="grid gap-4 lg:grid-cols-2">
-                    <div class="rounded-[24px] border border-stone-200 bg-stone-950 p-3">
-                        <video id="face-camera" class="aspect-video w-full rounded-[18px] object-cover" autoplay playsinline muted></video>
+                    <div class="rounded-md border border-line bg-stone-950 p-3">
+                        <video id="face-camera" class="aspect-video w-full rounded-md object-cover" autoplay playsinline muted></video>
                     </div>
-                    <div class="rounded-[24px] border border-stone-200 bg-stone-50 p-3">
-                        <canvas id="face-preview" class="aspect-video w-full rounded-[18px] bg-stone-100"></canvas>
+                    <div class="rounded-md border border-line bg-stone-50 p-3">
+                        <canvas id="face-preview" class="aspect-video w-full rounded-md bg-stone-100"></canvas>
                     </div>
                 </div>
 
@@ -40,10 +40,10 @@
         </section>
 
         <section class="panel overflow-hidden">
-            <div class="border-b border-stone-200 px-6 py-4">
+            <div class="border-b border-line px-6 py-4">
                 <h2 class="text-lg font-semibold text-stone-900">Wajah Tersimpan</h2>
             </div>
-            <div class="divide-y divide-stone-100">
+            <div class="divide-y divide-line">
                 @forelse ($jemaat->faces as $face)
                     <div class="px-6 py-4">
                         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

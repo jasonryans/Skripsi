@@ -2,7 +2,6 @@
 
 @section('title', 'Daftar Pertemuan')
 @section('page_heading', 'Daftar Pertemuan')
-@section('page_subtitle', 'Kelola agenda pertemuan komsel, data peserta, dan progres kehadiran.')
 
 @section('content')
 @php($showKomselFilter = $routeBase === 'admin' || $komsels->count() > 1)
@@ -32,7 +31,7 @@
             </div>
 
             <div class="flex items-end gap-3 {{ $showKomselFilter ? '' : 'md:col-span-2' }}">
-                <button type="submit" class="btn-primary">Filter</button>
+                <button type="submit" class="btn-primary">Terapkan</button>
                 <a href="{{ route($routeBase.'.pertemuans.index') }}" class="btn-secondary">Reset</a>
             </div>
         </form>
@@ -47,7 +46,7 @@
 <section class="panel mt-6 overflow-hidden">
     <div class="overflow-x-auto">
         <table class="min-w-full text-sm">
-            <thead class="bg-stone-50 text-left text-stone-500">
+            <thead class="border-b border-line-strong bg-paper text-left text-stone-700">
                 <tr>
                     <th class="px-3 sm:px-6 py-3 font-semibold">No</th>
                     <th class="px-3 sm:px-6 py-3 font-semibold">Topik Firman</th>
@@ -59,7 +58,7 @@
                     <th class="px-3 sm:px-6 py-3 font-semibold">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-stone-100">
+            <tbody class="divide-y divide-line">
                 @forelse ($pertemuans as $pertemuan)
                 <tr>
                     <td class="px-3 sm:px-6 py-4 text-stone-500">{{ $pertemuans->firstItem() + $loop->index }}</td>
@@ -70,7 +69,7 @@
                     <td class="px-3 sm:px-6 py-4 text-stone-600">{{ $pertemuan->total_hadir }} / {{ $pertemuan->total_peserta }}</td>
                     <td class="px-3 sm:px-6 py-4 text-stone-600">{{ number_format($pertemuan->persentase_kehadiran, 1) }}%</td>
                     <td class="px-3 sm:px-6 py-4">
-                        <div class="flex flex-wrap gap-2">
+                        <div class="flex flex-nowrap items-center gap-2">
                             <a href="{{ route($routeBase.'.pertemuans.show', $pertemuan) }}" class="btn-secondary px-3 py-2 text-xs">Detail</a>
                             <a href="{{ route($routeBase.'.pertemuans.edit', $pertemuan) }}" class="btn-secondary px-3 py-2 text-xs">Edit</a>
                             @if ($routeBase === 'admin')
@@ -91,7 +90,7 @@
             </tbody>
         </table>
     </div>
-    <div class="border-t border-stone-200 px-6 py-4">
+    <div class="border-t border-line px-6 py-4">
         {{ $pertemuans->links() }}
     </div>
 </section>

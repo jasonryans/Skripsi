@@ -2,14 +2,13 @@
 
 @section('title', 'Detail Pertemuan')
 @section('page_heading', $pertemuan->topik_firman)
-@section('page_subtitle', 'Ringkasan pertemuan, daftar kehadiran, dan pintasan ke modul absensi maupun laporan.')
 
 @section('content')
     <div class="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
         <section class="panel p-4 sm:p-6">
             <div class="flex flex-wrap items-center gap-2">
                 <x-status-badge :value="$pertemuan->komsel->nama_komsel" />
-                <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">{{ $pertemuan->tanggal->translatedFormat('d M Y') }}</span>
+                <span class="rounded bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-600">{{ $pertemuan->tanggal->translatedFormat('d M Y') }}</span>
             </div>
 
             <div class="mt-6 grid gap-4 text-sm text-stone-700">
@@ -31,30 +30,30 @@
                 </div>
             </div>
 
-            <div class="mt-6 rounded-3xl bg-stone-50 p-5">
+            <div class="mt-6 rounded-md bg-stone-50 p-5">
                 <p class="text-sm font-semibold text-stone-800">Bahan</p>
                 <p class="mt-2 text-sm leading-6 text-stone-600">{{ $pertemuan->bahan ?: 'Belum ada bahan yang diisikan.' }}</p>
                 <p class="mt-4 text-sm font-semibold text-stone-800">Catatan</p>
                 <p class="mt-2 text-sm leading-6 text-stone-600">{{ $pertemuan->catatan ?: 'Belum ada catatan.' }}</p>
             </div>
 
-            <div class="mt-6 flex flex-wrap gap-3">
-                <a href="{{ route($routeBase.'.pertemuans.edit', $pertemuan) }}" class="btn-primary">Edit Pertemuan</a>
-                <a href="{{ route($routeBase.'.reports.pertemuan', $pertemuan) }}" class="btn-secondary">Lihat Laporan</a>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                <a href="{{ route($routeBase.'.pertemuans.edit', $pertemuan) }}" class="btn-primary whitespace-nowrap !px-3 text-center sm:flex-1">Edit Pertemuan</a>
+                <a href="{{ route($routeBase.'.reports.pertemuan', $pertemuan) }}" class="btn-secondary whitespace-nowrap !px-3 text-center sm:flex-1">Lihat Laporan</a>
                 @can('take-attendance')
-                    <a href="{{ route($routeBase.'.pertemuans.absensi', $pertemuan) }}" class="btn-secondary">Mulai Absensi</a>
+                    <a href="{{ route($routeBase.'.pertemuans.absensi', $pertemuan) }}" class="btn-secondary whitespace-nowrap !px-3 text-center sm:flex-1">Mulai Absensi</a>
                 @endcan
             </div>
         </section>
 
         <div class="space-y-6">
             <section class="panel overflow-hidden">
-                <div class="border-b border-stone-200 px-6 py-4">
+                <div class="border-b border-line px-6 py-4">
                     <h2 class="text-lg font-semibold text-stone-900">Daftar Kehadiran</h2>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
-                        <thead class="bg-stone-50 text-left text-stone-500">
+                        <thead class="border-b border-line-strong bg-paper text-left text-stone-700">
                             <tr>
                                 <th class="px-3 sm:px-6 py-3 font-semibold">Nama</th>
                                 <th class="px-3 sm:px-6 py-3 font-semibold">Status</th>
@@ -62,7 +61,7 @@
                                 <th class="px-3 sm:px-6 py-3 font-semibold">Confidence</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-stone-100">
+                        <tbody class="divide-y divide-line">
                             @forelse ($pertemuan->kehadirans as $kehadiran)
                                 <tr>
                                     <td class="px-3 sm:px-6 py-4 font-medium text-stone-900">{{ $kehadiran->jemaat->nama }}</td>
@@ -81,15 +80,15 @@
             </section>
 
             <section class="panel overflow-hidden">
-                <div class="flex items-center justify-between border-b border-stone-200 px-6 py-4">
+                <div class="flex items-center justify-between border-b border-line px-6 py-4">
                     <h2 class="text-lg font-semibold text-stone-900">Wajah Tidak Dikenali</h2>
                     @can('take-attendance')
-                        <a href="{{ route($routeBase.'.pertemuans.unknown-faces', $pertemuan) }}" class="text-sm font-semibold text-[var(--color-accent-700)]">Kelola tamu</a>
+                        <a href="{{ route($routeBase.'.pertemuans.unknown-faces', $pertemuan) }}" class="text-sm font-semibold text-[var(--color-brand-700)]">Kelola tamu</a>
                     @endcan
                 </div>
                 <div class="grid gap-4 p-6 md:grid-cols-2">
                     @forelse ($pertemuan->unknownFaces->take(4) as $unknownFace)
-                        <div class="rounded-3xl border border-stone-200 p-4">
+                        <div class="rounded-md border border-line p-4">
                             <p class="text-sm font-semibold text-stone-900">Tamu {{ $loop->iteration }}</p>
                             <p class="mt-2 break-all text-xs text-stone-500">{{ $unknownFace->image_path }}</p>
                             <p class="mt-2 text-sm text-stone-600">Skor tertinggi: {{ $unknownFace->top_similarity_score ? number_format($unknownFace->top_similarity_score, 2) : '-' }}</p>

@@ -39,62 +39,62 @@
             }
         @endphp
 
-        <div class="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(141,107,45,0.12),_transparent_32%),linear-gradient(180deg,_#f7f3ea_0%,_#f5f5f4_45%,_#fafaf9_100%)]">
-            <header class="border-b border-white/60 bg-white/70 backdrop-blur-xl">
-                <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--color-brand-500)]">Absensi Komsel</p>
-                        <h1 class="mt-1 text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">@yield('page_heading', 'Sistem Manajemen dan Absensi Komunitas Sel')</h1>
-                        @hasSection('page_subtitle')
-                            <p class="mt-1 max-w-3xl text-sm text-stone-500">@yield('page_subtitle')</p>
-                        @endif
-                    </div>
+        <div class="min-h-screen">
+            <header class="border-b border-line bg-white">
+                <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-3 py-3 sm:px-6">
+                    <span class="text-base font-semibold text-stone-900">Absensi Komsel</span>
 
                     @auth
-                        <div class="flex flex-wrap items-center gap-3 print:hidden">
-                            <div class="rounded-full border border-stone-200 bg-white px-4 py-2 text-sm text-stone-700">
+                        <div class="flex items-center gap-3 text-sm print:hidden">
+                            <span class="hidden text-stone-700 sm:inline">
                                 <span class="font-semibold">{{ auth()->user()->nama }}</span>
-                                <span class="mx-2 text-stone-300">•</span>
-                                <span class="capitalize">{{ auth()->user()->role }}</span>
-                            </div>
+                                <span class="text-stone-500">({{ auth()->user()->role }})</span>
+                            </span>
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
-                                <button type="submit" class="btn-secondary">Logout</button>
+                                <button type="submit" class="btn-secondary">Keluar</button>
                             </form>
                         </div>
                     @endauth
                 </div>
+
+                @auth
+                    <nav class="mx-auto max-w-6xl px-3 sm:px-6 print:hidden">
+                        <button
+                            type="button"
+                            id="nav-toggle"
+                            class="btn-secondary mb-3 w-full justify-between lg:hidden"
+                            aria-controls="nav-menu"
+                            aria-expanded="false"
+                        >
+                            <span>Menu</span>
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <path d="M4 7h16M4 12h16M4 17h16" />
+                            </svg>
+                        </button>
+
+                        <div id="nav-menu" class="hidden flex-col pb-3 lg:flex lg:flex-row lg:gap-6 lg:pb-0">
+                            @foreach ($navItems as $item)
+                                <a
+                                    href="{{ $item['route'] }}"
+                                    class="{{ $item['active'] ? 'border-[var(--color-brand-500)] text-stone-900' : 'border-transparent text-stone-600 hover:text-stone-900' }} border-l-2 py-2.5 pl-3 text-sm font-semibold transition lg:-mb-px lg:border-b-2 lg:border-l-0 lg:py-3 lg:pl-0"
+                                >
+                                    {{ $item['label'] }}
+                                </a>
+                            @endforeach
+                        </div>
+                    </nav>
+                @endauth
             </header>
 
-            @auth
-                <nav class="mx-auto max-w-7xl px-4 py-4 print:hidden">
-                    <button
-                        type="button"
-                        id="nav-toggle"
-                        class="btn-secondary w-full justify-between lg:hidden"
-                        aria-controls="nav-menu"
-                        aria-expanded="false"
-                    >
-                        <span>Menu</span>
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                            <path d="M4 7h16M4 12h16M4 17h16" />
-                        </svg>
-                    </button>
+            <main class="mx-auto max-w-6xl px-3 pb-12 sm:px-6">
+                <div class="pb-6 pt-8">
+                    <h1 class="text-2xl font-semibold text-stone-900">@yield('page_heading', 'Komsel Care')</h1>
+                    @hasSection('page_subtitle')
+                        <p class="mt-1 max-w-3xl text-sm text-stone-600">@yield('page_subtitle')</p>
+                    @endif
+                </div>
 
-                    <div id="nav-menu" class="mt-2 hidden flex-col gap-2 lg:mt-0 lg:flex lg:flex-row lg:flex-wrap">
-                        @foreach ($navItems as $item)
-                            <a
-                                href="{{ $item['route'] }}"
-                                class="{{ $item['active'] ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 hover:bg-stone-50' }} rounded-full border border-stone-200 px-4 py-2 text-sm font-medium transition"
-                            >
-                                {{ $item['label'] }}
-                            </a>
-                        @endforeach
-                    </div>
-                </nav>
-            @endauth
-
-            <main class="mx-auto max-w-7xl px-4 pb-10">
                 @yield('content')
             </main>
         </div>
@@ -147,7 +147,7 @@
                     icon: 'success',
                     title: 'Berhasil',
                     text: @json(session('success')),
-                    confirmButtonColor: '#1f6d5a',
+                    confirmButtonColor: '#8d6b2d',
                 });
             @endif
 
