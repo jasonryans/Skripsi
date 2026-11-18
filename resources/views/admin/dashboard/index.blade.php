@@ -10,9 +10,9 @@
     @endphp
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-metric-card label="Jemaat Aktif" :value="$stats['total_jemaat']" hint="Seluruh jemaat aktif di semua komsel" />
-        <x-metric-card label="Komsel Aktif" :value="$stats['total_komsel']" hint="Komunitas sel yang masih berjalan" />
-        <x-metric-card label="Pertemuan Bulan Ini" :value="$stats['pertemuan_bulan_ini']" hint="Pertemuan yang tercatat bulan berjalan" />
+        <x-metric-card label="Jemaat Aktif" :value="$stats['total_jemaat']"/>
+        <x-metric-card label="Komsel Aktif" :value="$stats['total_komsel']"/>
+        <x-metric-card label="Pertemuan Bulan Ini" :value="$stats['pertemuan_bulan_ini']"/>
         <a href="{{ route('admin.reports.eligibility', ['sort' => 'asc']) }}" class="block transition hover:opacity-80">
             <x-metric-card class="h-full" :tone="$stats['jemaat_kehadiran_rendah'] > 0 ? 'warning' : 'default'" label="Jemaat Kehadiran < 50%" :value="$stats['jemaat_kehadiran_rendah']" hint="Lihat daftar" />
         </a>
@@ -22,10 +22,7 @@
         <section class="panel p-4 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran 4 Bulan Terakhir</h2>
-                    <p class="mt-1 text-sm text-stone-500">
-                        {{ $trendHasData ? 'Pergerakan rata-rata persentase kehadiran seluruh pertemuan.' : 'Belum ada pertemuan dalam 4 bulan terakhir.' }}
-                    </p>
+                    <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran 16 Pertemuan Terakhir</h2>
                 </div>
                 <a href="{{ route('admin.reports.dashboard') }}" class="btn-secondary">Lihat laporan lengkap</a>
             </div>
@@ -44,7 +41,6 @@
         <section class="panel overflow-hidden">
             <div class="border-b border-line px-6 py-4">
                 <h2 class="text-lg font-semibold text-stone-900">Pertemuan Komsel Bulan Ini</h2>
-                <p class="mt-1 text-sm text-stone-500">Komsel dengan pertemuan paling sedikit tampil di atas.</p>
             </div>
             <div class="divide-y divide-line">
                 @forelse ($komselActivity as $komsel)
@@ -52,7 +48,7 @@
                         <div class="min-w-0">
                             <p class="font-medium text-stone-900">{{ $komsel->nama_komsel }}</p>
                             <p class="mt-1 text-sm text-stone-500">
-                                {{ $komsel->pertemuans_max_tanggal ? 'Terakhir ' . \Illuminate\Support\Carbon::parse($komsel->pertemuans_max_tanggal)->translatedFormat('d M Y') : 'Belum pernah bertemu' }}
+                                {{ $komsel->pertemuans_max_tanggal ? 'Terakhir ' . \Illuminate\Support\Carbon::parse($komsel->pertemuans_max_tanggal)->translatedFormat('d M Y') : 'Belum ada pertemuan' }}
                             </p>
                         </div>
                         <span class="{{ $komsel->pertemuan_bulan_ini_count === 0 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800' }} inline-flex shrink-0 rounded px-2 py-0.5 text-xs font-semibold">
@@ -115,12 +111,18 @@
                         tension: 0,
                         borderWidth: 2,
                         pointRadius: 3,
-                        pointHoverRadius: 5
+                        pointHoverRadius: 5,
+                        clip: false
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            top: 8
+                        }
+                    },
                     interaction: {
                         intersect: false,
                         mode: 'index'

@@ -6,6 +6,9 @@
 @section('content')
 @php
 $baseRole = auth()->user()->role;
+$trendData = collect($trend['data'] ?? []);
+$trendHasData = $trendData->isNotEmpty();
+$trendMaxIndex = $trendHasData ? $trendData->search($trendData->max()) : null;
 @endphp
 
 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -15,7 +18,7 @@ $baseRole = auth()->user()->role;
         </article>
 
         <article class="dashboard-stat-card">
-            <p class="dashboard-stat-label">Total Kehadiran Jemaat 4 Bulan Terakhir</p>
+            <p class="dashboard-stat-label">Total Kehadiran 16 Pertemuan Terakhir</p>
             <p class="dashboard-stat-value">{{ $stats['total_kehadiran'] }}</p>
         </article>
 
@@ -34,13 +37,17 @@ $baseRole = auth()->user()->role;
     <section class="panel p-4 sm:p-5 lg:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran Komsel</h2>
+                <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran 16 Pertemuan Terakhir</h2>
             </div>
             <a href="{{ route($baseRole.'.reports.dashboard') }}" class="btn-secondary">Lihat laporan lengkap</a>
         </div>
-        <div class="mt-5 h-64 sm:h-72">
-            <canvas id="leaderTrendChart" class="h-full w-full"></canvas>
-        </div>
+        @if ($trendHasData)
+            <div class="mt-5 h-64 sm:h-72">
+                <canvas id="leaderTrendChart" class="h-full w-full" role="img" aria-label="Grafik garis kehadiran 16 pertemuan terakhir"></canvas>
+            </div>
+        @else
+            <p class="mt-5 text-sm text-stone-500">Belum ada pertemuan tercatat.</p>
+        @endif
     </section>
 
     <section class="panel overflow-hidden">
@@ -101,50 +108,36 @@ $baseRole = auth()->user()->role;
 
 @push('scripts')
 <script>
-    if (window.Chart) {
-        const attendanceValueLabelPlugin = {
-            id: 'attendanceValueLabelPlugin',
-            afterDatasetsDraw(chart) {
-                const {
-                    ctx
-                } = chart;
-                const dataset = chart.data.datasets[0];
-                const meta = chart.getDatasetMeta(0);
-
-                ctx.save();
-                ctx.font = '600 12px system-ui, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-
-                meta.data.forEach((bar, index) => {
-                    const value = Number(dataset.data[index] ?? 0);
-                    const label = `${value.toFixed(1)}%`;
-                    const barHeight = Math.abs(bar.base - bar.y);
-                    const drawInsideBar = barHeight >= 26;
-
-                    ctx.fillStyle = drawInsideBar ? '#f5f5f4' : '#44403c';
-                    ctx.fillText(label, bar.x, drawInsideBar ? bar.y + 14 : bar.y - 10);
-                });
-
-                ctx.restore();
-            }
-        };
-
+    if (window.Chart && document.getElementById('leaderTrendChart')) {
         new Chart(document.getElementById('leaderTrendChart'), {
-            type: 'bar',
-            plugins: [attendanceValueLabelPlugin],
+            type: 'line',
             data: {
                 labels: @json($trend['labels']),
                 datasets: [{
                     label: 'Rata-rata Kehadiran',
                     data: @json($trend['data']),
+                    borderColor: '#8d6b2d',
                     backgroundColor: '#8d6b2d',
-                    borderRadius: 2
+                    fill: false,
+                    tension: 0,
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointHoverRadius: 5,
+                    clip: false
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        top: 8
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
                 plugins: {
                     legend: {
                         display: false

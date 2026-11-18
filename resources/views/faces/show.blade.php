@@ -2,7 +2,6 @@
 
 @section('title', 'Registrasi Wajah Jemaat')
 @section('page_heading', 'Registrasi Wajah '.$jemaat->nama)
-@section('page_subtitle', 'Ambil gambar dari webcam atau upload file foto yang jelas untuk jemaat yang dipilih.')
 
 @section('content')
     <div class="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
@@ -29,7 +28,7 @@
                 <div>
                     <label for="image" class="label">Upload Foto Wajah</label>
                     <input id="image" name="image" type="file" class="input" accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.heic,.heif,image/*" required>
-                    <p class="hint mt-1">Format: JPG, PNG, GIF, BMP, WebP, HEIC, atau HEIF. Maksimal 10 MB. Foto HEIC akan dikonversi otomatis ke JPEG.</p>
+                    <p class="hint mt-1">Format: JPG, PNG, GIF, BMP, WebP, HEIC, atau HEIF. Maksimal 10 MB.</p>
                     @error('image')
                         <p class="hint text-rose-600">{{ $message }}</p>
                     @enderror
@@ -49,7 +48,6 @@
                         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                             <div>
                                 <p class="font-medium text-stone-900">{{ $face->is_primary ? 'Primary Face' : 'Face Sample' }}</p>
-                                <p class="mt-1 break-all text-xs text-stone-500">{{ $face->image_path }}</p>
                             </div>
                             <form action="{{ route($routeBase.'.faces.destroy', $face) }}" method="POST" data-swal-confirm="Data wajah ini akan dihapus secara permanen." data-swal-title="Hapus data wajah?" data-swal-confirm-button="Ya, hapus">
                                 @csrf
