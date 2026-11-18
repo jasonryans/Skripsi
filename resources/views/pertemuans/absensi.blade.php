@@ -2,7 +2,6 @@
 
 @section('title', 'Absensi Pertemuan')
 @section('page_heading', 'Absensi Wajah Pertemuan')
-@section('page_subtitle', 'Bila pengenalan wajah tidak bisa dipakai, isi absensi secara manual.')
 
 @section('content')
     <div class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">

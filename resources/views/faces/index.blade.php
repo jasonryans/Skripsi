@@ -2,7 +2,6 @@
 
 @section('title', 'Registrasi Wajah')
 @section('page_heading', 'Registrasi Wajah Jemaat')
-@section('page_subtitle', 'Pilih jemaat pada komsel yang Anda kelola lalu simpan beberapa sampel wajah untuk akurasi lebih baik.')
 
 @section('content')
     <section class="panel overflow-hidden">

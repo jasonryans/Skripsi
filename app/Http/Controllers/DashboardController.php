@@ -42,7 +42,7 @@ class DashboardController extends Controller
             'jemaat_kehadiran_rendah' => $this->attendanceService->lowAttendanceCount(),
         ];
 
-        $trend = $this->monthlyTrend(Pertemuan::query()->get());
+        $trend = $this->recentMeetingsTrend($this->recentPertemuans(Pertemuan::query()->get()));
 
         return view('admin.dashboard.index', compact('stats', 'recentPertemuans', 'komselActivity', 'trend'));
     }
@@ -86,15 +86,12 @@ class DashboardController extends Controller
         $managedKomsels = $user->komsels()->with('jemaats')->get();
         $managedIds = $managedKomsels->pluck('id');
         $managedKomsel = $managedKomsels->first();
-        $fourMonthsStart = $this->fourMonthsStart();
 
         $pertemuans = Pertemuan::with('komsel')
             ->whereIn('komsel_id', $managedIds)
             ->latest('tanggal')
             ->get();
-        $recentPeriodPertemuans = $pertemuans
-            ->filter(fn(Pertemuan $pertemuan) => $pertemuan->tanggal->greaterThanOrEqualTo($fourMonthsStart))
-            ->values();
+        $recentPeriodPertemuans = $this->recentPertemuans($pertemuans);
 
         $stats = [
             'jumlah_anggota' => $managedKomsels
@@ -108,7 +105,7 @@ class DashboardController extends Controller
             'rata_kehadiran' => round((float) $recentPeriodPertemuans->avg('persentase_kehadiran'), 1),
         ];
 
-        $trend = $this->monthlyTrend($recentPeriodPertemuans);
+        $trend = $this->recentMeetingsTrend($recentPeriodPertemuans);
 
         $members = $managedKomsels
             ->flatMap(fn(Komsel $komsel) => $komsel->jemaats)
@@ -141,28 +138,24 @@ class DashboardController extends Controller
         ));
     }
 
-    private function monthlyTrend(Collection $pertemuans): array
+    /**
+     * N pertemuan terakhir yang sudah berlangsung, urut dari tanggal terlama ke terbaru.
+     */
+    private function recentPertemuans(Collection $pertemuans): Collection
     {
-        $months = collect(range(3, 1))
-            ->map(fn(int $offset) => now()->subMonths($offset)->startOfMonth())
-            ->push(now()->startOfMonth());
-
-        $data = [];
-
-        foreach ($months as $month) {
-            $data[] = round((float) $pertemuans
-                ->filter(fn(Pertemuan $pertemuan) => $pertemuan->tanggal->isSameMonth($month))
-                ->avg('persentase_kehadiran'), 1);
-        }
-
-        return [
-            'labels' => $months->map(fn(Carbon $month) => $month->translatedFormat('M Y'))->values()->all(),
-            'data' => $data,
-        ];
+        return $pertemuans
+            ->filter(fn(Pertemuan $pertemuan) => $pertemuan->tanggal->lte(now()))
+            ->sortByDesc('tanggal')
+            ->take(AttendanceService::EVALUATION_MEETINGS)
+            ->sortBy('tanggal')
+            ->values();
     }
 
-    private function fourMonthsStart(): Carbon
+    private function recentMeetingsTrend(Collection $pertemuans): array
     {
-        return now()->subMonths(3)->startOfMonth();
+        return [
+            'labels' => $pertemuans->map(fn(Pertemuan $pertemuan) => $pertemuan->tanggal->translatedFormat('d M'))->all(),
+            'data' => $pertemuans->map(fn(Pertemuan $pertemuan) => (float) $pertemuan->persentase_kehadiran)->all(),
+        ];
     }
 }

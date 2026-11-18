@@ -42,7 +42,6 @@
     <section class="panel mt-6 overflow-hidden">
         <div class="border-b border-line px-6 py-4">
             <h2 class="text-lg font-semibold text-stone-900">Evaluasi Kehadiran Komsel</h2>
-            <p class="mt-1 text-sm text-stone-500">Klik komsel untuk melihat tanggal pertemuan dan kehadiran tiap jemaat.</p>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">

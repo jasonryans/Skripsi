@@ -2,7 +2,6 @@
 
 @section('title', 'Laporan Kehadiran Jemaat')
 @section('page_heading', 'Laporan Persentase Kehadiran')
-@section('page_subtitle', 'Sorot jemaat yang sudah atau belum memenuhi syarat minimal 50% kehadiran pada 16 pertemuan terakhir.')
 
 @section('content')
     <section class="panel p-4 sm:p-6">

@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 
 uses(RefreshDatabase::class);
 
-it('uses all managed komsels and only the last four months for leader statistics', function () {
+it('uses all managed komsels and only the last 16 meetings for leader statistics', function () {
     Carbon::setTestNow('2026-06-08 10:00:00');
 
     $pemimpin = User::factory()->create([
@@ -35,54 +35,24 @@ it('uses all managed komsels and only the last four months for leader statistics
     $jemaatA->komsels()->attach($komselA->id);
     $jemaatB->komsels()->attach($komselB->id);
 
-    Pertemuan::create([
-        'komsel_id' => $komselA->id,
-        'topik_firman' => 'Maret',
-        'tanggal' => '2026-03-12',
-        'waktu_mulai' => '18:00:00',
-        'waktu_selesai' => '20:00:00',
-        'persentase_kehadiran' => 50,
-        'total_hadir' => 5,
-        'total_peserta' => 10,
-    ]);
-
-    Pertemuan::create([
-        'komsel_id' => $komselB->id,
-        'topik_firman' => 'April',
-        'tanggal' => '2026-04-12',
-        'waktu_mulai' => '18:00:00',
-        'waktu_selesai' => '20:00:00',
-        'persentase_kehadiran' => 75,
-        'total_hadir' => 6,
-        'total_peserta' => 8,
-    ]);
-
-    Pertemuan::create([
-        'komsel_id' => $komselA->id,
-        'topik_firman' => 'Mei',
-        'tanggal' => '2026-05-12',
-        'waktu_mulai' => '18:00:00',
-        'waktu_selesai' => '20:00:00',
-        'persentase_kehadiran' => 80,
-        'total_hadir' => 8,
-        'total_peserta' => 10,
-    ]);
-
-    Pertemuan::create([
-        'komsel_id' => $komselB->id,
-        'topik_firman' => 'Juni',
-        'tanggal' => '2026-06-02',
-        'waktu_mulai' => '18:00:00',
-        'waktu_selesai' => '20:00:00',
-        'persentase_kehadiran' => 100,
-        'total_hadir' => 10,
-        'total_peserta' => 10,
-    ]);
+    // 16 pertemuan mingguan terakhir (1 Juni mundur), selang-seling antar komsel.
+    foreach (range(0, 15) as $i) {
+        Pertemuan::create([
+            'komsel_id' => ($i % 2 === 0 ? $komselA : $komselB)->id,
+            'topik_firman' => 'Pertemuan '.$i,
+            'tanggal' => Carbon::parse('2026-06-01')->subWeeks($i)->toDateString(),
+            'waktu_mulai' => '18:00:00',
+            'waktu_selesai' => '20:00:00',
+            'persentase_kehadiran' => 80,
+            'total_hadir' => 8,
+            'total_peserta' => 10,
+        ]);
+    }
 
     Pertemuan::create([
         'komsel_id' => $komselA->id,
         'topik_firman' => 'Terlalu Lama',
-        'tanggal' => '2026-02-10',
+        'tanggal' => '2025-12-01',
         'waktu_mulai' => '18:00:00',
         'waktu_selesai' => '20:00:00',
         'persentase_kehadiran' => 10,
@@ -95,14 +65,14 @@ it('uses all managed komsels and only the last four months for leader statistics
     $response->assertOk();
     expect($response->viewData('stats'))->toMatchArray([
         'jumlah_anggota' => 3,
-        'total_kehadiran' => 29,
+        'total_kehadiran' => 128,
         'pertemuan_bulan_ini' => 1,
-        'rata_kehadiran' => 76.3,
+        'rata_kehadiran' => 80.0,
     ]);
     expect($response->viewData('managedKomselLabel'))->toBe('Komsel Alfa, Komsel Beta');
 });
 
-it('builds a four month trend without duplicating the current month', function () {
+it('builds the trend from the last 16 meetings, oldest first, skipping future meetings', function () {
     Carbon::setTestNow('2026-06-08 10:00:00');
 
     $pemimpin = User::factory()->create([
@@ -117,12 +87,12 @@ it('builds a four month trend without duplicating the current month', function (
 
     $pemimpin->komsels()->attach($komsel->id);
 
-    foreach ([
-        ['2026-03-10', 40],
-        ['2026-04-10', 55],
-        ['2026-05-10', 70],
-        ['2026-06-10', 85],
-    ] as [$tanggal, $persentase]) {
+    // 17 pertemuan lampau (i = 0 paling baru) + 1 pertemuan yang belum berlangsung.
+    $tanggals = collect(range(0, 16))
+        ->map(fn (int $i) => [Carbon::parse('2026-06-01')->subWeeks($i)->toDateString(), 50 + $i])
+        ->push(['2026-06-20', 99]);
+
+    foreach ($tanggals as [$tanggal, $persentase]) {
         Pertemuan::create([
             'komsel_id' => $komsel->id,
             'topik_firman' => $tanggal,
@@ -138,10 +108,72 @@ it('builds a four month trend without duplicating the current month', function (
     $response = $this->actingAs($pemimpin)->get(route('pemimpin.dashboard'));
 
     $response->assertOk();
-    expect($response->viewData('trend'))->toBe([
-        'labels' => ['Mar 2026', 'Apr 2026', 'May 2026', 'Jun 2026'],
-        'data' => [40.0, 55.0, 70.0, 85.0],
-    ]);
+    $trend = $response->viewData('trend');
+
+    expect($trend['data'])->toHaveCount(16);
+    expect($trend['data'])->toBe(array_map('floatval', range(65, 50)));
+    expect($trend['labels'][0])->toBe('16 Feb');
+    expect($trend['labels'][15])->toBe('01 Jun');
+});
+
+it('shows an empty state without the chart canvas when the leader has no meetings', function () {
+    $pemimpin = User::factory()->create(['role' => 'pemimpin']);
+
+    $this->actingAs($pemimpin)->get(route('pemimpin.dashboard'))
+        ->assertOk()
+        ->assertSee('Belum ada pertemuan tercatat.')
+        ->assertDontSee('<canvas', false);
+});
+
+it('shows a chart summary line with average and highest attendance', function () {
+    Carbon::setTestNow('2026-06-08 10:00:00');
+
+    $pemimpin = User::factory()->create(['role' => 'pemimpin']);
+    $komsel = Komsel::create(['nama_komsel' => 'Komsel Alfa', 'wilayah' => 'Utara', 'status' => 'aktif']);
+    $pemimpin->komsels()->attach($komsel->id);
+
+    foreach ([['2026-05-25', 60], ['2026-06-01', 100]] as [$tanggal, $persentase]) {
+        Pertemuan::create([
+            'komsel_id' => $komsel->id,
+            'topik_firman' => $tanggal,
+            'tanggal' => $tanggal,
+            'waktu_mulai' => '18:00:00',
+            'waktu_selesai' => '20:00:00',
+            'persentase_kehadiran' => $persentase,
+            'total_hadir' => 1,
+            'total_peserta' => 1,
+        ]);
+    }
+
+    $this->actingAs($pemimpin)->get(route('pemimpin.dashboard'))
+        ->assertOk()
+        ->assertSee('Rata-rata 80%, tertinggi 100% (01 Jun)')
+        ->assertSee('<canvas id="leaderTrendChart"', false);
+});
+
+it('builds the admin trend from the last 16 meetings across all komsels', function () {
+    Carbon::setTestNow('2026-06-08 10:00:00');
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $komsel = Komsel::create(['nama_komsel' => 'Komsel Alfa', 'wilayah' => 'Utara', 'status' => 'aktif']);
+
+    foreach (range(0, 16) as $i) {
+        Pertemuan::create([
+            'komsel_id' => $komsel->id,
+            'topik_firman' => 'Pertemuan '.$i,
+            'tanggal' => Carbon::parse('2026-06-01')->subWeeks($i)->toDateString(),
+            'waktu_mulai' => '18:00:00',
+            'waktu_selesai' => '20:00:00',
+            'persentase_kehadiran' => 50 + $i,
+            'total_hadir' => 1,
+            'total_peserta' => 1,
+        ]);
+    }
+
+    $response = $this->actingAs($admin)->get(route('admin.dashboard'));
+
+    $response->assertOk();
+    expect($response->viewData('trend')['data'])->toBe(array_map('floatval', range(65, 50)));
 });
 
 it('splits komsel members into active and low attendance tabs by attendance percentage', function () {
