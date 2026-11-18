@@ -2,7 +2,7 @@
 
 @section('title', 'Absensi Pertemuan')
 @section('page_heading', 'Absensi Wajah Pertemuan')
-@section('page_subtitle', 'Gunakan kamera, upload foto grup, atau input manual jika backend Python belum dinyalakan.')
+@section('page_subtitle', 'Bila pengenalan wajah tidak bisa dipakai, isi absensi secara manual.')
 
 @section('content')
     <div class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
@@ -10,51 +10,47 @@
             <section class="panel p-4 sm:p-6">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-lg font-semibold text-stone-900">Absensi via Kamera</h2>
+                        <h2 class="text-lg font-semibold text-stone-900">Kamera</h2>
                     </div>
                     <button type="button" id="start-camera" class="btn-secondary">Buka Kamera</button>
                 </div>
 
                 <div class="mt-5 grid gap-4 lg:grid-cols-2">
-                    <div class="rounded-[24px] border border-stone-200 bg-stone-950 p-3">
-                        <video id="camera-stream" class="aspect-video w-full rounded-[18px] object-cover" autoplay playsinline muted></video>
-                    </div>
-                    <div class="rounded-[24px] border border-stone-200 bg-stone-50 p-3">
-                        <canvas id="camera-preview" class="aspect-video w-full rounded-[18px] bg-stone-100"></canvas>
-                    </div>
+                    <video id="camera-stream" class="aspect-video w-full rounded-md bg-stone-950 object-cover" autoplay playsinline muted></video>
+                    <canvas id="camera-preview" class="aspect-video w-full rounded-md border border-line bg-paper"></canvas>
                 </div>
 
                 <div class="mt-5 flex flex-wrap gap-3">
-                    <button type="button" id="recognize-camera" class="btn-primary">Capture & Recognize</button>
-                    <span id="camera-status" class="rounded-full bg-stone-100 px-4 py-2 text-sm text-stone-600">Menunggu kamera dibuka</span>
+                    <button type="button" id="recognize-camera" class="btn-primary">Ambil Gambar &amp; Kenali</button>
+                    <span id="camera-status" class="rounded bg-stone-100 px-3 py-1.5 text-sm text-stone-600">Menunggu kamera dibuka</span>
                 </div>
             </section>
 
             <section class="panel p-4 sm:p-6">
-                <h2 class="text-lg font-semibold text-stone-900">Absensi via Upload Foto</h2>
+                <h2 class="text-lg font-semibold text-stone-900">Unggah Foto</h2>
                 <form id="upload-form" class="mt-5 space-y-4">
                     @csrf
                     <div>
                         <label class="label" for="upload-image">Foto Pertemuan</label>
                         <input id="upload-image" name="image" type="file" class="input" accept="image/*">
                     </div>
-                    <button type="submit" class="btn-secondary">Kirim Foto untuk Dikenali</button>
+                    <button type="submit" class="btn-secondary">Kenali Wajah dari Foto</button>
                 </form>
             </section>
 
             <section class="panel p-4 sm:p-6">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-lg font-semibold text-stone-900">Hasil Recognition</h2>
+                        <h2 class="text-lg font-semibold text-stone-900">Hasil Pengenalan</h2>
                     </div>
                     <form action="{{ route($routeBase.'.pertemuans.absensi.save', $pertemuan) }}" method="POST" id="recognition-save-form">
                         @csrf
                         <div id="result-fields"></div>
-                        <button type="submit" class="btn-primary">Simpan Absensi Wajah</button>
+                        <button type="submit" class="btn-primary">Simpan Absensi</button>
                     </form>
                 </div>
-                <div id="recognition-results" class="mt-5 rounded-[24px] border border-dashed border-stone-300 bg-stone-50 p-5 text-sm text-stone-500">
-                    Belum ada hasil recognition.
+                <div id="recognition-results" class="mt-5 rounded-md border border-line bg-paper p-4 text-sm text-stone-600">
+                    Belum ada hasil pengenalan.
                 </div>
             </section>
         </div>
@@ -62,32 +58,33 @@
         <section class="panel p-4 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-lg font-semibold text-stone-900">Input Absensi Manual</h2>
+                    <h2 class="text-lg font-semibold text-stone-900">Absensi Manual</h2>
                 </div>
                 <a href="{{ route($routeBase.'.pertemuans.show', $pertemuan) }}" class="btn-secondary">Kembali</a>
             </div>
 
-            <form action="{{ route($routeBase.'.pertemuans.absensi.manual', $pertemuan) }}" method="POST" class="mt-6 space-y-5">
+            <form action="{{ route($routeBase.'.pertemuans.absensi.manual', $pertemuan) }}" method="POST" class="mt-6">
                 @csrf
-                @foreach ($pertemuan->kehadirans as $kehadiran)
-                    <div class="rounded-[24px] border border-stone-200 p-4">
-                        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                            <div>
+                <div class="divide-y divide-line border-y border-line">
+                    @foreach ($pertemuan->kehadirans as $kehadiran)
+                        <div class="flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="min-w-0">
                                 <p class="font-medium text-stone-900">{{ $kehadiran->jemaat->nama }}</p>
-                                <p class="mt-1 text-sm text-stone-500">{{ $kehadiran->jemaat->email }}</p>
+                                <p class="truncate text-sm text-stone-600">{{ $kehadiran->jemaat->email }}</p>
                             </div>
-                            <div class="w-full lg:w-[180px]">
-                                <select name="attendance[{{ $kehadiran->id }}][status]" class="select">
-                                    @foreach (['hadir', 'izin', 'sakit', 'alpha'] as $status)
-                                        <option value="{{ $status }}" @selected($kehadiran->status_kehadiran === $status)>{{ ucfirst($status) }}</option>
-                                    @endforeach
-                                </select>
+                            <div class="grid w-full grid-cols-4 gap-1.5 lg:w-[300px]">
+                                @foreach (['hadir', 'izin', 'sakit', 'alpha'] as $status)
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="attendance[{{ $kehadiran->id }}][status]" value="{{ $status }}" class="peer sr-only" @checked($kehadiran->status_kehadiran === $status)>
+                                        <span class="flex min-h-11 items-center justify-center rounded-md border border-line-strong bg-white text-sm font-semibold text-stone-700 transition peer-checked:border-[var(--color-brand-500)] peer-checked:bg-[var(--color-brand-500)] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-brand-500)]/40 sm:min-h-10">{{ ucfirst($status) }}</span>
+                                    </label>
+                                @endforeach
                             </div>
                         </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
 
-                <button type="submit" class="btn-primary w-full">Simpan Absensi Manual</button>
+                <button type="submit" class="btn-primary mt-5 w-full">Simpan Absensi Manual</button>
             </form>
         </section>
     </div>
@@ -117,18 +114,20 @@
         function renderResults(payload) {
             const faces = payload?.data?.faces || [];
             if (!faces.length) {
-                resultsBox.innerHTML = '<p>Tidak ada wajah yang dikenali pada respons ini.</p>';
+                resultsBox.className = 'mt-5 rounded-md border border-line bg-paper p-4 text-sm text-stone-600';
+                resultsBox.innerHTML = '<p>Tidak ada wajah yang terdeteksi pada gambar ini.</p>';
                 resultFields.innerHTML = '';
                 return;
             }
 
+            resultsBox.className = 'mt-5 divide-y divide-line border-y border-line text-sm';
             resultsBox.innerHTML = faces.map((face, index) => {
                 const name = face.matched ? (face.identity?.nama || 'Jemaat') : 'Tamu';
                 const score = face.score ? Number(face.score).toFixed(2) : '-';
                 return `
-                    <div class="mb-3 rounded-3xl border border-stone-200 bg-white p-4">
+                    <div class="flex items-center justify-between gap-3 py-2.5">
                         <p class="font-semibold text-stone-900">${name}</p>
-                        <p class="mt-1 text-sm text-stone-500">BBox: ${face.bbox?.join(', ') || '-'} • Score: ${score}</p>
+                        <p class="text-sm text-stone-600"><span class="tabular-nums">${score}</span> · ${face.matched ? 'Dikenali' : 'Tidak dikenali'}</p>
                     </div>
                 `;
             }).join('');
@@ -191,13 +190,13 @@
             preview.height = hiddenCanvas.height;
             preview.getContext('2d').drawImage(hiddenCanvas, 0, 0);
 
-            cameraStatus.textContent = 'Memproses recognition...';
+            cameraStatus.textContent = 'Memproses...';
 
             await postRecognition('{{ route($routeBase.'.pertemuans.recognize-camera', $pertemuan) }}', JSON.stringify({
                 image: hiddenCanvas.toDataURL('image/jpeg', 0.9),
             }));
 
-            cameraStatus.textContent = 'Recognition selesai';
+            cameraStatus.textContent = 'Selesai';
         });
 
         uploadForm?.addEventListener('submit', async (event) => {

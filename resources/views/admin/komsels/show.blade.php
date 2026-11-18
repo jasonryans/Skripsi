@@ -2,7 +2,6 @@
 
 @section('title', 'Detail Komsel')
 @section('page_heading', $komsel->nama_komsel)
-@section('page_subtitle', 'Kelola tim pelayan, anggota jemaat, dan pertemuan yang terhubung ke komunitas sel ini.')
 
 @section('content')
     <div class="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
@@ -98,10 +97,10 @@
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <section class="panel overflow-hidden">
-            <div class="border-b border-stone-200 px-6 py-4">
+            <div class="border-b border-line px-6 py-4">
                 <h2 class="text-lg font-semibold text-stone-900">Tim Pelayan Komsel</h2>
             </div>
-            <div class="divide-y divide-stone-100">
+            <div class="divide-y divide-line">
                 @forelse ($leadershipMembers as $leader)
                     <div class="flex flex-col gap-3 px-6 py-4 md:flex-row md:items-center md:justify-between">
                         <div>
@@ -124,10 +123,10 @@
         </section>
 
         <section class="panel overflow-hidden">
-            <div class="border-b border-stone-200 px-6 py-4">
+            <div class="border-b border-line px-6 py-4">
                 <h2 class="text-lg font-semibold text-stone-900">Daftar Jemaat</h2>
             </div>
-            <div class="divide-y divide-stone-100">
+            <div class="divide-y divide-line">
                 @forelse ($jemaatMembers as $jemaat)
                     <div class="flex flex-col gap-3 px-6 py-4 md:flex-row md:items-center md:justify-between">
                         <div>

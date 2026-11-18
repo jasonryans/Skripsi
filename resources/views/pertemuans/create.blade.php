@@ -2,7 +2,6 @@
 
 @section('title', 'Buat Pertemuan')
 @section('page_heading', 'Buat Pertemuan')
-@section('page_subtitle', 'Siapkan topik, jadwal, dan peserta awal sebelum absensi dimulai.')
 
 @section('content')
     <section class="panel p-4 sm:p-6">

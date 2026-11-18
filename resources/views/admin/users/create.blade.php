@@ -2,7 +2,6 @@
 
 @section('title', 'Tambah Pengguna')
 @section('page_heading', 'Tambah Pengguna')
-@section('page_subtitle', 'Buat akun baru dan tetapkan peran akses sesuai kebutuhan pelayanan.')
 
 @section('content')
     <section class="panel p-4 sm:p-6">

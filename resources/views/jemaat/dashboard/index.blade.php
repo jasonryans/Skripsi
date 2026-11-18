@@ -2,22 +2,21 @@
 
 @section('title', 'Dashboard Jemaat')
 @section('page_heading', 'Dashboard Jemaat')
-@section('page_subtitle', 'Lihat riwayat kehadiran, persentase 16 pertemuan terakhir, dan agenda pertemuan mendatang.')
 
 @section('content')
 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-    <x-metric-card label="Persentase Kehadiran" :value="$recent['persentase'].'%'">
-        <x-status-badge :value="$recent['eligible'] ? 'Aktif' : 'Kurang Aktif'" />
+    <x-metric-card label="Kehadiran 16 pertemuan terakhir" :value="$recent['persentase'].'%'">
+        <x-status-badge :value="$recent['eligible'] ? 'Memenuhi syarat' : 'Di bawah syarat'" />
     </x-metric-card>
     <x-metric-card label="Total Pertemuan Diikuti" :value="$overall['hadir']" hint="Dari 16 pertemuan" />
 </div>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-2">
     <section class="panel overflow-hidden">
-        <div class="border-b border-stone-200 px-6 py-4">
+        <div class="border-b border-line px-6 py-4">
             <h2 class="text-lg font-semibold text-stone-900">Riwayat Kehadiran Terbaru</h2>
         </div>
-        <div class="divide-y divide-stone-100">
+        <div class="divide-y divide-line">
             @forelse ($recentAttendances as $attendance)
             <div class="px-6 py-4">
                 <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -35,10 +34,10 @@
     </section>
 
     <section class="panel overflow-hidden">
-        <div class="border-b border-stone-200 px-6 py-4">
+        <div class="border-b border-line px-6 py-4">
             <h2 class="text-lg font-semibold text-stone-900">Pertemuan Mendatang</h2>
         </div>
-        <div class="divide-y divide-stone-100">
+        <div class="divide-y divide-line">
             @forelse ($upcomingPertemuans as $pertemuan)
             <div class="px-6 py-4">
                 <p class="font-medium text-stone-900">{{ $pertemuan->topik_firman }}</p>

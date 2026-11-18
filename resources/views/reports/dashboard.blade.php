@@ -2,7 +2,6 @@
 
 @section('title', 'Laporan Kehadiran')
 @section('page_heading', 'Laporan Kehadiran')
-@section('page_subtitle', 'Evaluasi kehadiran tiap komsel berdasarkan periode yang dipilih.')
 
 @section('content')
     <section class="panel p-4 sm:p-6 print:hidden">
@@ -30,7 +29,7 @@
             Periode: <span class="font-semibold text-stone-900">{{ $periode }}</span>
         </p>
         <div class="flex flex-wrap gap-3 print:hidden">
-            <a href="{{ route($routeBase.'.reports.eligibility') }}" class="btn-secondary">Laporan Kehadiran Jemaat →</a>
+            <a href="{{ route($routeBase.'.reports.eligibility') }}" class="btn-secondary">Laporan Kehadiran Jemaat</a>
         </div>
     </div>
 
@@ -41,13 +40,13 @@
     </div>
 
     <section class="panel mt-6 overflow-hidden">
-        <div class="border-b border-stone-200 px-6 py-4">
+        <div class="border-b border-line px-6 py-4">
             <h2 class="text-lg font-semibold text-stone-900">Evaluasi Kehadiran Komsel</h2>
             <p class="mt-1 text-sm text-stone-500">Klik komsel untuk melihat tanggal pertemuan dan kehadiran tiap jemaat.</p>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
-                <thead class="bg-stone-50 text-left text-stone-500">
+                <thead class="border-b border-line-strong bg-paper text-left text-stone-700">
                     <tr>
                         <th class="px-3 sm:px-6 py-3 font-semibold">Komsel</th>
                         <th class="px-3 sm:px-6 py-3 font-semibold">Jumlah Pertemuan</th>
@@ -56,16 +55,16 @@
                         <th class="px-3 sm:px-6 py-3"><span class="sr-only">Aksi</span></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-stone-100">
+                <tbody class="divide-y divide-line">
                     @forelse ($komselEvaluasi as $komsel)
-                        <tr class="transition hover:bg-stone-50">
+                        <tr class="transition hover:bg-[var(--color-brand-50)]">
                             <td class="px-3 sm:px-6 py-4 font-medium text-stone-900">
                                 <a href="{{ route($routeBase.'.reports.komsel', $komsel) }}" class="hover:underline">{{ $komsel->nama_komsel }}</a>
                             </td>
                             <td class="px-3 sm:px-6 py-4 text-stone-600">
                                 {{ $komsel->pertemuans_count }}
                                 @if ($komsel->pertemuans_count === 0)
-                                    <span class="ml-2 inline-flex rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-800">Belum ada</span>
+                                    <span class="ml-2 inline-flex rounded bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-800">Belum ada</span>
                                 @endif
                             </td>
                             <td class="px-3 sm:px-6 py-4 text-stone-600">
@@ -75,7 +74,7 @@
                                 {{ $komsel->pertemuans_count > 0 ? number_format((float) $komsel->pertemuans_avg_persentase_kehadiran, 1).'%' : '-' }}
                             </td>
                             <td class="px-3 sm:px-6 py-4 text-right">
-                                <a href="{{ route($routeBase.'.reports.komsel', $komsel) }}" class="btn-secondary whitespace-nowrap">Lihat detail →</a>
+                                <a href="{{ route($routeBase.'.reports.komsel', $komsel) }}" class="btn-secondary whitespace-nowrap">Lihat detail</a>
                             </td>
                         </tr>
                     @empty

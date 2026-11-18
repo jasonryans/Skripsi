@@ -3,13 +3,11 @@
 @section('title', 'Lupa Password | Komsel Care')
 
 @section('content')
-    <section class="panel w-full max-w-[460px] p-8 sm:p-10">
+    <section class="panel w-full max-w-md p-6 sm:p-8">
         <div class="mx-auto w-full max-w-sm">
-            <div class="inline-flex rounded-full border border-white/70 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-brand-500)] shadow-sm shadow-stone-200/50">
-                Komsel Care
-            </div>
+            <p class="text-base font-semibold text-stone-900">Komsel Care</p>
 
-            <h1 class="mt-6 text-3xl font-semibold tracking-tight text-stone-900">Lupa password</h1>
+            <h1 class="mt-4 text-2xl font-semibold text-stone-900">Lupa password</h1>
             <p class="mt-3 text-sm leading-6 text-stone-600">
                 Masukkan email akun Anda. Kami akan membuatkan link untuk mengatur ulang password.
             </p>
@@ -24,11 +22,11 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="btn-primary w-full justify-center py-3">Kirim link reset</button>
+                <button type="submit" class="btn-primary w-full justify-center">Kirim link reset</button>
             </form>
 
             <div class="mt-6 text-center text-sm text-stone-600">
-                <a href="{{ route('login') }}" class="font-medium text-[var(--color-accent-700)] transition hover:text-[var(--color-accent-500)]">
+                <a href="{{ route('login') }}" class="font-medium text-[var(--color-brand-700)] transition hover:text-[var(--color-brand-500)]">
                     Kembali ke login
                 </a>
             </div>

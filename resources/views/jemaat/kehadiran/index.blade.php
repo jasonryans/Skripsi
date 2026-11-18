@@ -45,7 +45,7 @@
     <section class="panel mt-6 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
-                <thead class="bg-stone-50 text-left text-stone-500">
+                <thead class="border-b border-line-strong bg-paper text-left text-stone-700">
                     <tr>
                         <th class="px-3 sm:px-6 py-3 font-semibold">No</th>
                         <th class="px-3 sm:px-6 py-3 font-semibold">Tanggal</th>
@@ -55,7 +55,7 @@
                         <th class="px-3 sm:px-6 py-3 font-semibold">Waktu Hadir</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-stone-100">
+                <tbody class="divide-y divide-line">
                     @forelse ($kehadirans as $kehadiran)
                         <tr>
                             <td class="px-3 sm:px-6 py-4 text-stone-500">{{ $kehadirans->firstItem() + $loop->index }}</td>
@@ -74,7 +74,7 @@
             </table>
         </div>
 
-        <div class="border-t border-stone-200 px-6 py-4">
+        <div class="border-t border-line px-6 py-4">
             {{ $kehadirans->links() }}
         </div>
     </section>

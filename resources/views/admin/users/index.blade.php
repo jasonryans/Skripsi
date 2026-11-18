@@ -2,7 +2,6 @@
 
 @section('title', 'Manajemen Pengguna')
 @section('page_heading', 'Manajemen Pengguna')
-@section('page_subtitle', 'Kelola admin, pemimpin, sekretaris, dan jemaat dari satu halaman terpusat.')
 
 @section('content')
     <section class="panel p-4 sm:p-6">
@@ -45,7 +44,7 @@
     <section class="panel mt-6 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
-                <thead class="bg-stone-50 text-left text-stone-500">
+                <thead class="border-b border-line-strong bg-paper text-left text-stone-700">
                     <tr>
                         <th class="px-3 sm:px-6 py-3 font-semibold">No</th>
                         <th class="px-3 sm:px-6 py-3 font-semibold">Nama</th>
@@ -56,7 +55,7 @@
                         <th class="px-3 sm:px-6 py-3 font-semibold">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-stone-100">
+                <tbody class="divide-y divide-line">
                     @forelse ($users as $user)
                         <tr>
                             <td class="px-3 sm:px-6 py-4 text-stone-500">{{ $users->firstItem() + $loop->index }}</td>
@@ -88,7 +87,7 @@
             </table>
         </div>
 
-        <div class="border-t border-stone-200 px-6 py-4">
+        <div class="border-t border-line px-6 py-4">
             {{ $users->links() }}
         </div>
     </section>

@@ -6,102 +6,88 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --color-brand-50: #f8f5ec;
     --color-brand-100: #efe5cc;
     --color-brand-200: #d8c59a;
     --color-brand-500: #8d6b2d;
     --color-brand-700: #5c4314;
-    --color-accent-500: #1f6d5a;
-    --color-accent-700: #16483d;
+    --color-paper: #faf8f3;
+    --color-line: #e7e2d8;
+    --color-line-strong: #cfc8b8;
+    --radius-ui: 6px;
 }
 
 @layer base {
     body {
-        @apply bg-stone-100 text-slate-900;
+        @apply bg-paper text-stone-900;
+    }
+
+    table {
+        font-variant-numeric: tabular-nums;
     }
 }
 
 @layer components {
     .swal2-popup {
-        border-radius: 18px;
+        border-radius: 8px;
     }
 
     .panel {
-        @apply rounded-[28px] border border-stone-200 bg-white/90 shadow-sm shadow-stone-200/50 backdrop-blur;
-    }
-
-    .panel-soft {
-        @apply rounded-[28px] border border-white/60 bg-white/70 shadow-sm shadow-stone-200/40 backdrop-blur;
+        @apply rounded-[var(--radius-ui)] border border-line bg-white;
     }
 
     .btn-primary {
-        @apply inline-flex items-center justify-center rounded-full bg-[var(--color-brand-500)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-700)];
-    }
-
-    .btn-nav {
-        @apply inline-flex items-center justify-center rounded-full border border-stone-200 bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800;
+        @apply inline-flex min-h-11 items-center justify-center rounded-[var(--radius-ui)] bg-[var(--color-brand-500)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-700)] sm:min-h-10;
     }
 
     .btn-secondary {
-        @apply inline-flex items-center justify-center rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:border-stone-400 hover:bg-stone-50;
+        @apply inline-flex min-h-11 items-center justify-center rounded-[var(--radius-ui)] border border-line-strong bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-[var(--color-brand-50)] sm:min-h-10;
     }
 
     .btn-danger {
-        @apply inline-flex items-center justify-center rounded-full bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700;
+        @apply inline-flex min-h-11 items-center justify-center rounded-[var(--radius-ui)] bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 sm:min-h-10;
     }
 
     .label {
-        @apply text-sm font-semibold text-stone-700;
+        @apply text-[13px] font-semibold text-stone-800;
     }
 
     .input {
-        @apply mt-2 w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 outline-none transition focus:border-[var(--color-accent-500)] focus:ring-2 focus:ring-[var(--color-accent-500)]/15;
+        @apply mt-1.5 min-h-11 w-full rounded-[var(--radius-ui)] border border-line-strong bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[var(--color-brand-500)]/20 sm:min-h-10;
     }
 
     .textarea {
-        @apply mt-2 min-h-32 w-full resize-y rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 outline-none transition focus:border-[var(--color-accent-500)] focus:ring-2 focus:ring-[var(--color-accent-500)]/15;
+        @apply mt-1.5 min-h-32 w-full resize-y rounded-[var(--radius-ui)] border border-line-strong bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[var(--color-brand-500)]/20;
     }
 
     .select {
-        @apply mt-2 w-full appearance-none rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 outline-none transition focus:border-[var(--color-accent-500)] focus:ring-2 focus:ring-[var(--color-accent-500)]/15;
+        @apply mt-1.5 min-h-11 w-full appearance-none rounded-[var(--radius-ui)] border border-line-strong bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[var(--color-brand-500)]/20 sm:min-h-10;
     }
 
     .hint {
-        @apply mt-2 text-xs text-stone-500;
+        @apply mt-1.5 text-[13px] text-stone-600;
     }
 
     .dashboard-stat-card {
-        @apply rounded-[24px] border border-stone-200 bg-stone-50/85 p-4;
+        @apply border-l-2 border-line-strong py-1 pl-4;
     }
 
     .dashboard-stat-label {
-        @apply text-xs font-semibold uppercase tracking-[0.22em] text-stone-500;
+        @apply text-[13px] font-semibold text-stone-600;
     }
 
     .dashboard-stat-value {
-        @apply mt-3 text-2xl font-semibold tracking-tight text-stone-900;
-    }
-
-    .dashboard-stat-hint {
-        @apply mt-2 text-sm text-stone-500;
-    }
-
-    .dashboard-pill {
-        @apply inline-flex items-center rounded-full bg-[var(--color-brand-50)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-700)];
-    }
-
-    .dashboard-mini-card {
-        @apply rounded-[24px] border border-stone-200 bg-stone-50/80 p-4;
+        @apply mt-1 text-2xl font-semibold text-stone-900;
     }
 
     .dashboard-tab {
-        @apply inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-stone-500 transition;
+        @apply inline-flex items-center justify-center border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-stone-600 transition hover:text-stone-900;
     }
 
     .dashboard-tab-active {
-        @apply bg-white text-stone-900 shadow-sm shadow-stone-200/60;
+        @apply border-[var(--color-brand-500)] text-stone-900;
     }
 
     .dashboard-panel-scroll {

@@ -8,7 +8,7 @@
     <section class="panel overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
-                <thead class="bg-stone-50 text-left text-stone-500">
+                <thead class="border-b border-line-strong bg-paper text-left text-stone-700">
                     <tr>
                         <th class="px-3 sm:px-6 py-3 font-semibold">Nama Jemaat</th>
                         <th class="px-3 sm:px-6 py-3 font-semibold">Email</th>
@@ -18,7 +18,7 @@
                         <th class="px-3 sm:px-6 py-3 font-semibold">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-stone-100">
+                <tbody class="divide-y divide-line">
                     @forelse ($jemaats as $jemaat)
                         <tr>
                             <td class="px-3 sm:px-6 py-4 font-medium text-stone-900">{{ $jemaat->nama }}</td>

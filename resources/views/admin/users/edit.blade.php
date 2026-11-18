@@ -2,7 +2,6 @@
 
 @section('title', 'Edit Pengguna')
 @section('page_heading', 'Edit Pengguna')
-@section('page_subtitle', 'Perbarui role, status, dan informasi akun yang sudah ada.')
 
 @section('content')
     <section class="panel p-4 sm:p-6">

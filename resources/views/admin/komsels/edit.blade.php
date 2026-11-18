@@ -2,7 +2,6 @@
 
 @section('title', 'Edit Komsel')
 @section('page_heading', 'Edit Komunitas Sel')
-@section('page_subtitle', 'Perbarui informasi wilayah, nama komsel, dan status aktifnya.')
 
 @section('content')
     <section class="panel p-4 sm:p-6">
