@@ -49,10 +49,37 @@ target/
 /plans
 *.md
 
-# Local test artifacts and stray vendor packages (not required by composer.json)
+# Composer dependencies (restore with `composer install`)
+/vendor/
+auth.json
+
+# Vite / frontend build output and dev-server files
+/public/build/
+/public/hot
+/public/fonts-manifest.dev.json
+/public/storage
+
+# Laravel generated / runtime files
+/bootstrap/cache/*.php
+/storage/*.key
+/storage/pail
+/storage/framework/views/*.php
+/storage/logs/*
+
+# Test caches (Pest / PHPUnit)
+.phpunit.cache/
+.phpunit.result.cache
 /vendor/pestphp/pest/.temp/
-/vendor/aws/
-/vendor/mtdowling/
-/vendor/league/flysystem-aws-s3-v3/
-/vendor/symfony/filesystem/
-/vendor/bin/jp.php
+
+# Local database files
+*.sqlite
+*.sqlite3
+
+# Local env backups / secrets
+.env.backup
+.env.production
+*.pem
+*.key
+
+# Claude Code local settings
+.claude/settings.local.json

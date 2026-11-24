@@ -179,10 +179,10 @@ class AbsensiController extends Controller
 
     public function unknownFaces(Pertemuan $pertemuan): View
     {
-        Gate::authorize('take-attendance');
+        Gate::authorize('manage-pertemuan');
         $this->authorize('update', $pertemuan);
 
-        $pertemuan->load('unknownFaces');
+        $pertemuan->load(['komsel', 'unknownFaces.registeredUser']);
 
         return view('pertemuans.unknown-faces', [
             'pertemuan' => $pertemuan,
