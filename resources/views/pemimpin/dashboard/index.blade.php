@@ -57,15 +57,15 @@ $trendMaxIndex = $trendHasData ? $trendData->search($trendData->max()) : null;
 
         <div class="px-5 pt-4">
             <div class="grid grid-cols-2 border-b border-line" data-dashboard-tabs>
-                <button type="button" class="dashboard-tab dashboard-tab-active" data-dashboard-tab-target="member-inactive">Kurang Aktif ({{ $lowAttendanceMembers->count() }})</button>
-                <button type="button" class="dashboard-tab" data-dashboard-tab-target="member-active">Aktif ({{ $activeMembers->count() }})</button>
+                <button type="button" class="dashboard-tab dashboard-tab-active" data-dashboard-tab-target="member-active">Aktif ({{ $activeMembers->count() }})</button>
+                <button type="button" class="dashboard-tab" data-dashboard-tab-target="member-inactive">Kurang Aktif ({{ $lowAttendanceMembers->count() }})</button>
             </div>
         </div>
 
         <div class="px-5 pb-5 pt-4">
             @foreach ([
-            'member-inactive' => ['members' => $lowAttendanceMembers, 'empty' => 'Tidak ada anggota dengan kehadiran di bawah 50%.'],
             'member-active' => ['members' => $activeMembers, 'empty' => 'Belum ada anggota dengan kehadiran minimal 50%.'],
+            'member-inactive' => ['members' => $lowAttendanceMembers, 'empty' => 'Tidak ada anggota dengan kehadiran di bawah 50%.'],
             ] as $panelId => $panel)
             <div id="{{ $panelId }}" class="{{ $loop->first ? '' : 'hidden' }}" data-dashboard-tab-panel>
                 <div class="dashboard-panel-scroll divide-y divide-line">

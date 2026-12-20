@@ -41,7 +41,6 @@
                 <div class="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                     <div>
                         <h2 class="text-lg font-semibold text-stone-900">Tetapkan Pemimpin dan Sekretaris</h2>
-                        <p class="mt-1 text-sm text-stone-500">Pemimpin dan sekretaris aktif dapat ditautkan ke lebih dari satu komsel.</p>
                     </div>
                 </div>
                 <form action="{{ route('admin.komsels.add-leader', $komsel) }}" method="POST" class="mt-4 flex flex-col gap-4 md:flex-row">
@@ -69,7 +68,6 @@
 
             <section class="panel p-4 sm:p-6">
                 <h2 class="text-lg font-semibold text-stone-900">Tambah Anggota Jemaat</h2>
-                <p class="mt-1 text-sm text-stone-500">Gunakan bagian ini untuk menambahkan jemaat aktif ke daftar peserta komsel.</p>
                 <form action="{{ route('admin.komsels.add-member', $komsel) }}" method="POST" class="mt-4 flex flex-col gap-4 md:flex-row">
                     @csrf
                     <div class="flex-1">

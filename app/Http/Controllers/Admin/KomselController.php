@@ -162,7 +162,7 @@ class KomselController extends Controller
         return redirect()
             ->route('admin.komsels.show', $komsel)
             ->with('success', $leader->role === 'pemimpin'
-                ? 'Pemimpin berhasil ditautkan ke komsel ini. Pemimpin yang sama dapat memimpin lebih dari satu komsel.'
+                ? 'Pemimpin berhasil ditautkan ke komsel ini.'
                 : 'Sekretaris berhasil ditautkan ke komsel ini.');
     }
 

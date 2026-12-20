@@ -10,6 +10,7 @@ use App\Http\Controllers\FaceRegistrationController;
 use App\Http\Controllers\Jemaat\KehadiranController as JemaatKehadiranController;
 use App\Http\Controllers\PertemuanController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\UnknownFaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login')->name('home');
@@ -44,6 +45,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::resource('pertemuans', PertemuanController::class);
     Route::put('pertemuans/{pertemuan}/kehadiran', [PertemuanController::class, 'updateKehadiran'])->name('pertemuans.kehadiran.update');
+    Route::get('pertemuans/{pertemuan}/unknown-faces', [AbsensiController::class, 'unknownFaces'])->name('pertemuans.unknown-faces');
+    Route::post('unknown-faces/{unknownFace}/register', [UnknownFaceController::class, 'register'])->name('unknown-faces.register');
 
     Route::prefix('reports')->name('reports.')->group(function (): void {
         Route::get('/', [ReportController::class, 'dashboard'])->name('dashboard');
