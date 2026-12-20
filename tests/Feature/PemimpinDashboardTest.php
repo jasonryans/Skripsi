@@ -151,20 +151,31 @@ it('shows a chart summary line with average and highest attendance', function ()
         ->assertSee('<canvas id="leaderTrendChart"', false);
 });
 
-it('builds the admin trend from the last 16 meetings across all komsels', function () {
+it('builds the admin trend from the weekly average of the last 16 weeks across all komsels', function () {
+    // Senin, 8 Juni 2026 -> minggu berjalan 8-14 Jun, minggu pertama grafik 23 Feb.
     Carbon::setTestNow('2026-06-08 10:00:00');
 
     $admin = User::factory()->create(['role' => 'admin']);
-    $komsel = Komsel::create(['nama_komsel' => 'Komsel Alfa', 'wilayah' => 'Utara', 'status' => 'aktif']);
+    $alfa = Komsel::create(['nama_komsel' => 'Komsel Alfa', 'wilayah' => 'Utara', 'status' => 'aktif']);
+    $beta = Komsel::create(['nama_komsel' => 'Komsel Beta', 'wilayah' => 'Selatan', 'status' => 'aktif']);
 
-    foreach (range(0, 16) as $i) {
+    $meetings = [
+        [$alfa, '2026-02-22', 10], // sebelum rentang 16 minggu
+        [$alfa, '2026-02-23', 40], // minggu ke-1
+        [$alfa, '2026-06-01', 60], // minggu ke-15
+        [$beta, '2026-06-05', 80], // minggu ke-15, komsel lain
+        [$alfa, '2026-06-08', 90], // minggu ke-16 (hari ini)
+        [$beta, '2026-06-10', 20], // minggu ke-16 tapi belum berlangsung
+    ];
+
+    foreach ($meetings as $i => [$komsel, $tanggal, $persentase]) {
         Pertemuan::create([
             'komsel_id' => $komsel->id,
             'topik_firman' => 'Pertemuan '.$i,
-            'tanggal' => Carbon::parse('2026-06-01')->subWeeks($i)->toDateString(),
+            'tanggal' => $tanggal,
             'waktu_mulai' => '18:00:00',
             'waktu_selesai' => '20:00:00',
-            'persentase_kehadiran' => 50 + $i,
+            'persentase_kehadiran' => $persentase,
             'total_hadir' => 1,
             'total_peserta' => 1,
         ]);
@@ -172,8 +183,14 @@ it('builds the admin trend from the last 16 meetings across all komsels', functi
 
     $response = $this->actingAs($admin)->get(route('admin.dashboard'));
 
-    $response->assertOk();
-    expect($response->viewData('trend')['data'])->toBe(array_map('floatval', range(65, 50)));
+    $response->assertOk()->assertSee('Grafik Kehadiran 16 Minggu Terakhir');
+
+    $trend = $response->viewData('trend');
+
+    expect($trend['labels'])->toHaveCount(16)
+        ->and($trend['labels'][0])->toBe('23 Feb')
+        ->and($trend['labels'][15])->toBe('08 Jun')
+        ->and($trend['data'])->toBe([40.0, ...array_fill(0, 13, null), 70.0, 90.0]);
 });
 
 it('splits komsel members into active and low attendance tabs by attendance percentage', function () {

@@ -27,7 +27,8 @@
 
                 <div>
                     <label for="image" class="label">Upload Foto Wajah</label>
-                    <input id="image" name="image" type="file" class="input" accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.heic,.heif,image/*" required>
+                    <!-- <input id="image" name="image" type="file" class="input" accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.heic,.heif,image/*" required> -->
+                    <input id="image" name="image" type="file" class="input" accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.heic,.heif,image/*" multiple required>
                     <p class="hint mt-1">Format: JPG, PNG, GIF, BMP, WebP, HEIC, atau HEIF. Maksimal 10 MB.</p>
                     @error('image')
                         <p class="hint text-rose-600">{{ $message }}</p>
@@ -90,11 +91,73 @@
             facePreview.getContext('2d').drawImage(faceCanvas, 0, 0);
 
             faceCanvas.toBlob((blob) => {
-                const file = new File([blob], 'captured-face.jpg', { type: 'image/jpeg' });
-                const transfer = new DataTransfer();
-                transfer.items.add(file);
-                fileInput.files = transfer.files;
-            }, 'image/jpeg', 0.92);
-        });
+        //         const file = new File([blob], 'captured-face.jpg', { type: 'image/jpeg' });
+        //         const transfer = new DataTransfer();
+        //         transfer.items.add(file);
+        //         fileInput.files = transfer.files;
+        //     }, 'image/jpeg', 0.92);
+        // });
+                    const file = new File([blob], `captured-face-${fileInput.files.length + 1}.jpg`, { type: 'image/jpeg' });
+                    const transfer = new DataTransfer();
+                    [...fileInput.files, file].forEach((item) => transfer.items.add(item));
+                    fileInput.files = transfer.files;
+                }, 'image/jpeg', 0.92);
+            });
+
+            fileInput.form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+
+                const form = event.target;
+                const submitButton = form.querySelector('button[type="submit"]');
+                const submitLabel = submitButton.textContent;
+                const files = [...fileInput.files];
+                const messages = new Set();
+                let saved = 0;
+
+                submitButton.disabled = true;
+
+                for (const [index, file] of files.entries()) {
+                    submitButton.textContent = `Memproses foto ${index + 1} dari ${files.length}...`;
+
+                    const formData = new FormData(form);
+                    formData.set('image', file);
+
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            headers: { 'Accept': 'application/json' },
+                            body: formData,
+                        });
+                        const payload = await response.json().catch(() => ({}));
+
+                        if (!response.ok) {
+                            throw new Error(payload.message || 'Permintaan gagal diproses.');
+                        }
+
+                        saved++;
+                        messages.add(payload.message);
+                    } catch (error) {
+                        messages.add(`${file.name}: ${error.message}`);
+                    }
+                }
+
+                submitButton.disabled = false;
+                submitButton.textContent = submitLabel;
+
+                const detail = document.createElement('div');
+                detail.style.whiteSpace = 'pre-line';
+                detail.textContent = [...messages].join('\n');
+
+                await Swal.fire({
+                    icon: saved === files.length ? 'success' : 'warning',
+                    title: `${saved} dari ${files.length} foto tersimpan`,
+                    html: detail,
+                    confirmButtonColor: '#8d6b2d',
+                });
+
+                if (saved > 0) {
+                    window.location.reload();
+                }
+            });
     </script>
 @endpush

@@ -31,7 +31,10 @@
                     @csrf
                     <div>
                         <label class="label" for="upload-image">Foto Pertemuan</label>
-                        <input id="upload-image" name="image" type="file" class="input" accept="image/*">
+                        <!-- <input id="upload-image" name="image" type="file" class="input" accept="image/*"> -->
+                        <input id="upload-image" name="image" type="file" class="input" accept="image/*" multiple required>
+                        <p class="hint mt-1">Maksimal 10 MB per foto.</p>
+                        <p id="upload-status" class="mt-2 whitespace-pre-line text-sm text-stone-600"></p>
                     </div>
                     <button type="submit" class="btn-secondary">Kenali Wajah dari Foto</button>
                 </form>
@@ -162,14 +165,42 @@
                 body,
             });
 
-            const payload = await response.json();
+            // const payload = await response.json();
+
+            // if (!response.ok) {
+            //     resultsBox.innerHTML = `<p class="text-rose-600">${payload.message || 'Permintaan gagal diproses.'}</p>`;
+            //     return;
+            // }
+
+            // renderResults(payload);
+            const payload = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                resultsBox.innerHTML = `<p class="text-rose-600">${payload.message || 'Permintaan gagal diproses.'}</p>`;
-                return;
+                throw new Error(payload.message || 'Permintaan gagal diproses.');
             }
 
-            renderResults(payload);
+            return payload;
+        }
+
+        // Jemaat yang dikenali di beberapa foto cukup satu kali, ambil skor tertinggi.
+        // Wajah tamu tidak bisa dibandingkan antar foto, jadi semuanya dipertahankan.
+        function mergeFaces(faces) {
+            const recognized = new Map();
+            const guests = [];
+
+            faces.forEach((face) => {
+                if (!face.matched) {
+                    guests.push(face);
+                    return;
+                }
+
+                const existing = recognized.get(face.identity.jemaat_id);
+                if (!existing || face.score > existing.score) {
+                    recognized.set(face.identity.jemaat_id, face);
+                }
+            });
+
+            return [...recognized.values(), ...guests];
         }
 
         startCameraButton?.addEventListener('click', async () => {
@@ -191,17 +222,53 @@
 
             cameraStatus.textContent = 'Memproses...';
 
-            await postRecognition('{{ route($routeBase.'.pertemuans.recognize-camera', $pertemuan) }}', JSON.stringify({
-                image: hiddenCanvas.toDataURL('image/jpeg', 0.9),
-            }));
-
-            cameraStatus.textContent = 'Selesai';
+            // await postRecognition('{{ route($routeBase.'.pertemuans.recognize-camera', $pertemuan) }}', JSON.stringify({
+            //     image: hiddenCanvas.toDataURL('image/jpeg', 0.9),
+            // }));
+            try {
+                renderResults(await postRecognition('{{ route($routeBase.'.pertemuans.recognize-camera', $pertemuan) }}', JSON.stringify({
+                    image: hiddenCanvas.toDataURL('image/jpeg', 0.9),
+                })));
+                cameraStatus.textContent = 'Selesai';
+            } catch (error) {
+                cameraStatus.textContent = error.message;
+            }
         });
 
-        uploadForm?.addEventListener('submit', async (event) => {
+        // uploadForm?.addEventListener('submit', async (event) => {
+        //     event.preventDefault();
+        //     const formData = new FormData(uploadForm);
+        //     await postRecognition('{{ route($routeBase.'.pertemuans.recognize-upload', $pertemuan) }}', formData, false);
+        // });
+                uploadForm?.addEventListener('submit', async (event) => {
             event.preventDefault();
-            const formData = new FormData(uploadForm);
-            await postRecognition('{{ route($routeBase.'.pertemuans.recognize-upload', $pertemuan) }}', formData, false);
+
+            const files = [...document.getElementById('upload-image').files];
+            const uploadStatus = document.getElementById('upload-status');
+            const submitButton = uploadForm.querySelector('button[type="submit"]');
+            const faces = [];
+            const errors = [];
+
+            submitButton.disabled = true;
+            resultFields.innerHTML = '';
+
+            for (const [index, file] of files.entries()) {
+                uploadStatus.textContent = `Memproses foto ${index + 1} dari ${files.length}...`;
+
+                const formData = new FormData(uploadForm);
+                formData.set('image', file);
+
+                try {
+                    const payload = await postRecognition('{{ route($routeBase.'.pertemuans.recognize-upload', $pertemuan) }}', formData, false);
+                    faces.push(...(payload.data?.faces || []));
+                } catch (error) {
+                    errors.push(`${file.name}: ${error.message}`);
+                }
+            }
+
+            renderResults({ data: { faces: mergeFaces(faces) } });
+            uploadStatus.textContent = [`${files.length - errors.length} dari ${files.length} foto berhasil diproses.`, ...errors].join('\n');
+            submitButton.disabled = false;
         });
     </script>
 @endpush

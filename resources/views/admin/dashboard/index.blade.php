@@ -22,7 +22,7 @@
         <section class="panel p-4 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran 16 Pertemuan Terakhir</h2>
+                    <h2 class="text-lg font-semibold text-stone-900">Grafik Kehadiran 16 Minggu Terakhir</h2>
                 </div>
                 <a href="{{ route('admin.reports.dashboard') }}" class="btn-secondary">Lihat laporan lengkap</a>
             </div>
@@ -112,6 +112,7 @@
                         borderWidth: 2,
                         pointRadius: 3,
                         pointHoverRadius: 5,
+                        spanGaps: true,
                         clip: false
                     }]
                 },

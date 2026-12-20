@@ -42,7 +42,7 @@ class DashboardController extends Controller
             'jemaat_kehadiran_rendah' => $this->attendanceService->lowAttendanceCount(),
         ];
 
-        $trend = $this->recentMeetingsTrend($this->recentPertemuans(Pertemuan::query()->get()));
+        $trend = $this->weeklyTrend();
 
         return view('admin.dashboard.index', compact('stats', 'recentPertemuans', 'komselActivity', 'trend'));
     }
@@ -149,6 +149,32 @@ class DashboardController extends Controller
             ->take(AttendanceService::EVALUATION_MEETINGS)
             ->sortBy('tanggal')
             ->values();
+    }
+
+    /**
+     * Rata-rata persentase kehadiran semua komsel per minggu (Senin-Minggu) selama 16 minggu terakhir,
+     * termasuk minggu berjalan. Minggu tanpa pertemuan bernilai null agar tampil kosong di grafik.
+     */
+    private function weeklyTrend(int $weeks = 16): array
+    {
+        $start = now()->startOfWeek()->subWeeks($weeks - 1);
+
+        $byWeek = Pertemuan::query()
+            ->whereDate('tanggal', '>=', $start->toDateString())
+            ->whereDate('tanggal', '<=', now()->toDateString())
+            ->get(['tanggal', 'persentase_kehadiran'])
+            ->groupBy(fn(Pertemuan $pertemuan) => $pertemuan->tanggal->copy()->startOfWeek()->toDateString());
+
+        $weekStarts = collect(range(0, $weeks - 1))->map(fn(int $i) => $start->copy()->addWeeks($i));
+
+        return [
+            'labels' => $weekStarts->map(fn(Carbon $week) => $week->translatedFormat('d M'))->all(),
+            'data' => $weekStarts->map(function (Carbon $week) use ($byWeek) {
+                $pertemuans = $byWeek->get($week->toDateString());
+
+                return $pertemuans ? round((float) $pertemuans->avg('persentase_kehadiran'), 1) : null;
+            })->all(),
+        ];
     }
 
     private function recentMeetingsTrend(Collection $pertemuans): array

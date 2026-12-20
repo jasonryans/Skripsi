@@ -3,15 +3,22 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Pertemuan;
 use App\Models\User;
+use App\Support\AttendanceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    public function __construct(
+        private readonly AttendanceService $attendanceService,
+    ) {}
+
     public function index(Request $request): View
     {
         $this->authorize('viewAny', User::class);
@@ -130,7 +137,18 @@ class UserController extends Controller
             Storage::disk('public')->delete($user->profile_photo);
         }
 
-        $user->delete();
+        DB::transaction(function () use ($user): void {
+            // Kehadiran ikut terhapus lewat cascade di database, jadi daftar pertemuannya diambil sebelum user dihapus.
+            $pertemuans = Pertemuan::query()
+                ->whereHas('kehadirans', fn ($query) => $query->where('jemaat_id', $user->id))
+                ->get();
+
+            $user->delete();
+
+            foreach ($pertemuans as $pertemuan) {
+                $this->attendanceService->recalculatePertemuan($pertemuan);
+            }
+        });
 
         return redirect()->route('admin.users.index')->with('success', 'Data pengguna berhasil dihapus.');
     }
